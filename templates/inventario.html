@@ -1,261 +1,275 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="{{ idioma_actual or 'es' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ textos.inv_titulo_pagina }} - {{ cliente_nombre }}</title>
+    <title>{{ textos.inv_titulo_pagina }} - {{ cliente_nombre }} · IPOX</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230B1F3A%22/%3E%3Cpath d=%22M7 17 16 8l9 9%22 fill=%22none%22 stroke=%22%23C9A24B%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Crect x=%2214.4%22 y=%2215%22 width=%223.2%22 height=%229%22 rx=%221.2%22 fill=%22%23fff%22/%3E%3C/svg%3E">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        :root {
+            --ix-navy:#0B1F3A; --ix-navy-2:#132C50; --ix-navy-3:#1D3A66;
+            --ix-gold:#C9A24B; --ix-gold-2:#E6D3A0; --ix-gold-3:#F7F0DC;
+            --ix-ivory:#F6F4EF; --ix-card:#FFFFFF; --ix-ink:#18233A; --ix-muted:#6B7385; --ix-line:#E8E3D6;
+            --ix-ok:#2F7D5B; --ix-ok-bg:#E6F2EC; --ix-warn:#8F6410; --ix-warn-bg:#FBF1D9;
+            --ix-bad:#A33B35; --ix-bad-bg:#F8E6E4; --ix-info:#2B5C9A; --ix-info-bg:#E4EDF8;
+            --ix-serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+            --ix-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+            --ix-radius:16px; --ix-shadow:0 1px 2px rgba(11,31,58,.05), 0 10px 28px rgba(11,31,58,.07);
+            --accent:#C9A24B;
+        }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Inter', 'Segoe UI', sans-serif; background: #0a0a0f; min-height: 100vh; padding: 16px; }
-        .bg-glow { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 15% 15%, rgba(102,126,234,0.1) 0%, transparent 55%); }
-        .container { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
-        .top-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-        .rol-banner { background: linear-gradient(135deg, #667eea, #1a1a2e); color: white; padding: 10px 16px; border-radius: 8px; margin-bottom: 12px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .rol-tag { background: rgba(255,255,255,0.2); padding: 2px 9px; border-radius: 20px; font-size: 11px; }
+        html { -webkit-text-size-adjust: 100%; }
+        body { font-family: var(--ix-sans); background: var(--ix-ivory); color: var(--ix-ink); line-height: 1.45; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+        .ix-wrap { max-width: 1280px; margin: 0 auto; padding: 22px 20px 60px; }
+
+        /* ===== Barra superior con la marca ===== */
+        .top-bar { background: linear-gradient(180deg, var(--ix-navy), var(--ix-navy-2)); padding: 12px 26px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 3px solid var(--accent); }
+        .ix-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; }
+        .ix-mark { width: 36px; height: 36px; flex: none; }
+        .ix-word { font-family: var(--ix-serif); font-size: 22px; letter-spacing: .3em; font-weight: 600; line-height: 1; display: block; }
+        .ix-sub { display: block; font-size: 9.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--ix-gold-2); margin-top: 6px; font-weight: 500; }
+        .top-actions { display: flex; align-items: center; gap: 10px; }
         .lang-selector { position: relative; display: inline-block; }
-        .lang-selector-btn { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 8px 12px; cursor: pointer; font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.7); font-family: inherit; transition: 0.2s; }
-        .lang-selector-btn:hover { color: white; border-color: rgba(255,255,255,0.25); }
-        .lang-arrow { font-size: 9px; color: rgba(255,255,255,0.3); transition: transform 0.2s; }
+        .lang-selector-btn { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.25); color: #fff; border-radius: 999px; padding: 7px 14px; cursor: pointer; font: 600 12.5px var(--ix-sans); transition: .2s; }
+        .lang-selector-btn:hover { background: rgba(255,255,255,.15); }
+        .lang-arrow { font-size: 10px; opacity: .7; transition: transform .2s; }
         .lang-selector.abierto .lang-arrow { transform: rotate(180deg); }
-        .lang-menu { display: none; position: absolute; top: calc(100% + 6px); left: 0; background: #1a1a24; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; min-width: 170px; overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,0.5); z-index: 200; }
+        .lang-menu { display: none; position: absolute; top: calc(100% + 8px); right: 0; background: #fff; border-radius: 12px; box-shadow: 0 18px 40px rgba(11,31,58,.28); min-width: 180px; overflow: hidden; z-index: 200; border: 1px solid var(--ix-line); }
         .lang-selector.abierto .lang-menu { display: block; }
-        .lang-menu a { display: flex; align-items: center; gap: 8px; padding: 10px 14px; text-decoration: none; color: rgba(255,255,255,0.6); font-size: 13px; transition: 0.15s; }
-        .lang-menu a:hover { background: rgba(255,255,255,0.05); color: white; }
-        .btn-logout { background: rgba(231,76,60,0.12); border: 1px solid rgba(231,76,60,0.2); color: #ff6b6b; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; transition: 0.2s; }
-        .btn-logout:hover { background: rgba(231,76,60,0.22); }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); padding: 18px 20px; border-radius: 16px; flex-wrap: wrap; gap: 12px; }
-        .header h1 { color: white; font-size: 20px; font-weight: 700; }
-        .header p { color: rgba(255,255,255,0.35); margin-top: 4px; font-size: 13px; }
+        .lang-menu a { display: flex; align-items: center; gap: 8px; padding: 11px 16px; text-decoration: none; color: var(--ix-ink); font-size: 13px; }
+        .lang-menu a:hover { background: var(--ix-gold-3); }
+        .btn-logout { color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.4); padding: 7px 16px; border-radius: 999px; font-weight: 600; font-size: 12.5px; transition: .2s; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-logout:hover { background: #fff; color: var(--ix-navy); }
+
+        .rol-banner { background: var(--ix-navy); color: #fff; padding: 11px 18px; border-radius: 12px; margin-bottom: 14px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-left: 4px solid var(--accent); }
+        .rol-tag { background: rgba(255,255,255,.14); padding: 2px 10px; border-radius: 999px; font-size: 11px; color: var(--ix-gold-2); }
+
+        /* ===== Encabezado y búsqueda ===== */
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; background: var(--ix-card); padding: 18px 24px; border-radius: var(--ix-radius); border: 1px solid var(--ix-line); border-left: 5px solid var(--accent); box-shadow: var(--ix-shadow); flex-wrap: wrap; gap: 12px; }
+        .header h1 { font-family: var(--ix-serif); color: var(--ix-navy); font-size: 24px; font-weight: 600; }
+        .header p { color: var(--ix-muted); margin-top: 3px; font-size: 13.5px; }
         .header-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
-        .btn { padding: 10px 16px; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; transition: 0.2s; font-family: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
-        .btn-nuevo { background: rgba(39,174,96,0.2); border: 1px solid rgba(39,174,96,0.3); color: #69d08a; }
-        .btn-nuevo:hover { background: rgba(39,174,96,0.3); color: white; }
-        .btn-volver { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); }
-        .btn-volver:hover { color: white; }
-        .search-bar { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; }
-        .search-bar input { width: 100%; padding: 10px 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; font-size: 14px; font-family: inherit; color: white; }
-        .search-bar input::placeholder { color: rgba(255,255,255,0.2); }
-        .search-bar input:focus { outline: none; border-color: rgba(102,126,234,0.4); }
-        .propiedades-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-bottom: 120px; }
-        .propiedad-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; overflow: hidden; transition: 0.25s; position: relative; }
-        .propiedad-card:hover { border-color: rgba(102,126,234,0.3); transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.3); }
-        .propiedad-card.seleccionada { border-color: #667eea; box-shadow: 0 0 0 2px #667eea, 0 16px 40px rgba(102,126,234,0.2); transform: translateY(-4px); }
-        .galeria { position: relative; width: 100%; height: 220px; background: #111118; overflow: hidden; }
-        .galeria img { width: 100%; height: 100%; object-fit: contain; position: absolute; top: 0; left: 0; opacity: 0; transition: opacity 0.4s; }
+        .btn { padding: 10px 18px; border: 1px solid var(--ix-line); border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 700; transition: .2s; font-family: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; background: #fff; color: var(--ix-navy); }
+        .btn-nuevo { background: var(--ix-navy); border-color: var(--ix-navy); color: #fff; }
+        .btn-nuevo:hover { background: var(--accent); border-color: var(--accent); color: var(--ix-navy); }
+        .btn-volver:hover { background: var(--ix-navy); border-color: var(--ix-navy); color: #fff; }
+        .search-bar { background: var(--ix-card); padding: 12px 14px; border-radius: var(--ix-radius); margin-bottom: 18px; border: 1px solid var(--ix-line); box-shadow: var(--ix-shadow); }
+        .search-bar input { width: 100%; padding: 11px 18px; background: var(--ix-ivory); border: 1px solid var(--ix-line); border-radius: 999px; font-size: 14px; font-family: inherit; color: var(--ix-ink); }
+        .search-bar input::placeholder { color: #A5ABB8; }
+        .search-bar input:focus { outline: none; border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(201,162,75,.2); }
+
+        /* ===== Tarjetas de propiedades ===== */
+        .propiedades-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; margin-bottom: 120px; }
+        .propiedad-card { background: var(--ix-card); border: 1px solid var(--ix-line); border-radius: var(--ix-radius); overflow: hidden; box-shadow: var(--ix-shadow); transition: box-shadow .2s, border-color .2s; position: relative; }
+        .propiedad-card:hover { border-color: var(--ix-gold-2); box-shadow: 0 1px 2px rgba(11,31,58,.06), 0 14px 34px rgba(11,31,58,.12); }
+        .propiedad-card.seleccionada { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(201,162,75,.45), 0 14px 34px rgba(11,31,58,.12); }
+        .galeria { position: relative; width: 100%; height: 210px; background: var(--ix-navy); overflow: hidden; }
+        .galeria img { width: 100%; height: 100%; object-fit: contain; position: absolute; top: 0; left: 0; opacity: 0; transition: opacity .4s; }
         .galeria img.activa { opacity: 1; }
-        .galeria-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 48px; background: linear-gradient(135deg, rgba(102,126,234,0.2), rgba(118,75,162,0.2)); }
+        .galeria-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 48px; background: var(--ix-ivory); border-bottom: 1px solid var(--ix-line); color: #CFC8B4; }
         .galeria-nav { position: absolute; bottom: 8px; left: 0; right: 0; display: flex; justify-content: center; gap: 5px; z-index: 2; }
-        .galeria-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.4); cursor: pointer; border: none; transition: 0.2s; }
-        .galeria-dot.activo { background: white; }
-        .galeria-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.6); color: white; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; z-index: 2; transition: 0.2s; }
-        .galeria-btn:hover { background: rgba(0,0,0,0.85); }
+        .galeria-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.55); cursor: pointer; border: none; transition: .2s; }
+        .galeria-dot.activo { background: var(--ix-gold-2); }
+        .galeria-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(11,31,58,.6); color: #fff; border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; z-index: 2; transition: .2s; }
+        .galeria-btn:hover { background: rgba(11,31,58,.9); }
         .galeria-btn.prev { left: 8px; }
         .galeria-btn.next { right: 8px; }
-        .contador-fotos { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.65); color: white; font-size: 11px; padding: 3px 8px; border-radius: 10px; z-index: 2; }
-        .compara-badge { position: absolute; top: 10px; left: 10px; z-index: 5; background: #667eea; color: white; border-radius: 50%; width: 26px; height: 26px; display: none; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; box-shadow: 0 2px 8px rgba(102,126,234,0.5); }
+        .contador-fotos { position: absolute; top: 8px; right: 8px; background: rgba(11,31,58,.7); color: #fff; font-size: 11px; padding: 3px 9px; border-radius: 999px; z-index: 2; }
+        .compara-badge { position: absolute; top: 10px; left: 10px; z-index: 5; background: var(--ix-navy); color: var(--ix-gold-2); border: 1px solid var(--ix-gold-2); border-radius: 50%; width: 28px; height: 28px; display: none; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; box-shadow: 0 2px 8px rgba(11,31,58,.4); }
         .compara-badge.visible { display: flex; }
         .propiedad-contenido { padding: 16px; }
-        .propiedad-titulo { font-size: 15px; font-weight: 700; color: white; margin-bottom: 6px; }
-        .propiedad-precio { font-size: 18px; color: #69d08a; font-weight: 700; margin-bottom: 6px; }
-        .propiedad-ubicacion { color: rgba(255,255,255,0.4); font-size: 12px; margin-bottom: 8px; }
+        .propiedad-titulo { font-family: var(--ix-serif); font-size: 17.5px; font-weight: 600; color: var(--ix-navy); margin-bottom: 6px; line-height: 1.3; }
+        .propiedad-precio { font-family: var(--ix-serif); font-size: 22px; color: var(--ix-navy); font-weight: 700; margin-bottom: 6px; }
+        .propiedad-ubicacion { color: var(--ix-muted); font-size: 12.5px; margin-bottom: 8px; }
         .calidad-badge-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-        .calidad-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; flex-shrink: 0; }
-        .calidad-badge.alta { background: rgba(39,174,96,0.15); color: #69d08a; border: 1px solid rgba(39,174,96,0.3); }
-        .calidad-badge.media { background: rgba(243,156,18,0.15); color: #f9ca74; border: 1px solid rgba(243,156,18,0.3); }
-        .calidad-badge.baja { background: rgba(231,76,60,0.15); color: #ff6b6b; border: 1px solid rgba(231,76,60,0.3); }
-        .calidad-sugerencia { font-size: 11px; color: rgba(255,255,255,0.4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .propiedad-specs { display: flex; gap: 12px; margin-bottom: 10px; font-size: 12px; color: rgba(255,255,255,0.5); flex-wrap: wrap; }
+        .calidad-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+        .calidad-badge.alta { background: var(--ix-ok-bg); color: var(--ix-ok); border: 1px solid #BBD9CA; }
+        .calidad-badge.media { background: var(--ix-warn-bg); color: var(--ix-warn); border: 1px solid #EDD9A6; }
+        .calidad-badge.baja { background: var(--ix-bad-bg); color: var(--ix-bad); border: 1px solid #EBC5C1; }
+        .calidad-sugerencia { font-size: 11px; color: var(--ix-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .propiedad-specs { display: flex; gap: 12px; margin-bottom: 10px; font-size: 12.5px; color: var(--ix-muted); flex-wrap: wrap; }
         .propiedad-specs span { display: flex; align-items: center; gap: 4px; }
-        .propiedad-descripcion { color: rgba(255,255,255,0.35); font-size: 12px; line-height: 1.6; margin-bottom: 14px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+        .propiedad-descripcion { color: #4A5468; font-size: 12.5px; line-height: 1.6; margin-bottom: 14px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
         .card-botones { display: flex; gap: 6px; margin-bottom: 8px; }
-        .btn-ver { flex: 1; padding: 9px 4px; background: rgba(52,152,219,0.15); border: 1px solid rgba(52,152,219,0.25); color: #74b9ff; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: 600; font-family: inherit; transition: 0.2s; text-align: center; }
-        .btn-ver:hover { background: rgba(52,152,219,0.25); color: white; }
-        .btn-editar { flex: 1; padding: 9px 4px; background: rgba(243,156,18,0.12); border: 1px solid rgba(243,156,18,0.2); color: #f9ca74; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: 600; font-family: inherit; transition: 0.2s; text-align: center; }
-        .btn-editar:hover { background: rgba(243,156,18,0.22); color: white; }
-        .btn-eliminar { flex: 1; padding: 9px 4px; background: rgba(231,76,60,0.12); border: 1px solid rgba(231,76,60,0.2); color: #ff6b6b; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: 600; font-family: inherit; transition: 0.2s; width: 100%; }
-        .btn-eliminar:hover { background: rgba(231,76,60,0.22); color: white; }
         .card-botones-2 { display: flex; gap: 6px; }
-        .btn-comparar-card { flex: 1; padding: 8px 4px; background: rgba(102,126,234,0.1); border: 1px solid rgba(102,126,234,0.25); color: #a0b4ff; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: 600; font-family: inherit; transition: 0.2s; text-align: center; }
-        .btn-comparar-card:hover { background: rgba(102,126,234,0.2); color: white; }
-        .btn-comparar-card.activo { background: rgba(102,126,234,0.3); border-color: #667eea; color: white; }
-        .btn-matching-card { flex: 1; padding: 8px 4px; background: rgba(39,174,96,0.1); border: 1px solid rgba(39,174,96,0.25); color: #69d08a; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: 600; font-family: inherit; transition: 0.2s; text-align: center; }
-        .btn-matching-card:hover { background: rgba(39,174,96,0.2); color: white; }
-        .vacio { text-align: center; padding: 60px 20px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; color: rgba(255,255,255,0.3); grid-column: 1/-1; }
-        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); overflow-y: auto; }
-        .modal-contenido { background: #14141e; border: 1px solid rgba(255,255,255,0.08); margin: 3% auto; padding: 24px; border-radius: 16px; width: 92%; max-width: 600px; box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.07); padding-bottom: 14px; }
-        .modal-header h2 { color: white; font-size: 18px; }
-        .close { font-size: 26px; font-weight: bold; color: rgba(255,255,255,0.3); cursor: pointer; line-height: 1; transition: 0.2s; }
-        .close:hover { color: #ff6b6b; }
+        .btn-ver, .btn-editar, .btn-eliminar, .btn-comparar-card, .btn-matching-card { flex: 1; padding: 9px 4px; border-radius: 10px; cursor: pointer; font-size: 11.5px; font-weight: 700; font-family: inherit; transition: .2s; text-align: center; border: 1px solid transparent; }
+        .btn-ver { background: var(--ix-navy); color: #fff; }
+        .btn-ver:hover { background: var(--accent); color: var(--ix-navy); }
+        .btn-editar { background: var(--ix-gold-3); color: #7A5A12; border-color: var(--ix-gold-2); }
+        .btn-editar:hover { background: var(--accent); color: var(--ix-navy); }
+        .btn-eliminar { background: #fff; color: var(--ix-bad); border-color: #EBC5C1; width: 100%; }
+        .btn-eliminar:hover { background: var(--ix-bad); color: #fff; }
+        .btn-comparar-card { background: #fff; color: var(--ix-navy); border-color: var(--ix-line); }
+        .btn-comparar-card:hover { background: var(--ix-gold-3); border-color: var(--accent); }
+        .btn-comparar-card.activo { background: var(--ix-gold-3); border-color: var(--accent); color: #7A5A12; }
+        .btn-matching-card { background: var(--ix-ok-bg); color: var(--ix-ok); border-color: #BBD9CA; }
+        .btn-matching-card:hover { background: var(--ix-ok); color: #fff; }
+        .vacio { text-align: center; padding: 60px 20px; background: var(--ix-card); border: 1px dashed var(--ix-gold-2); border-radius: var(--ix-radius); color: var(--ix-muted); grid-column: 1/-1; }
+        .vacio h2 { font-family: var(--ix-serif); font-weight: 600; color: var(--ix-navy) !important; }
+
+        /* ===== Ventanas ===== */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(11,31,58,.6); overflow-y: auto; }
+        .modal-contenido { background: #fff; margin: 3% auto; padding: 26px; border-radius: 18px; border-top: 4px solid var(--accent); width: 92%; max-width: 600px; box-shadow: 0 30px 70px rgba(11,31,58,.4); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--ix-line); padding-bottom: 14px; }
+        .modal-header h2 { font-family: var(--ix-serif); color: var(--ix-navy); font-size: 20px; font-weight: 600; }
+        .close { font-size: 28px; color: #9AA1B2; cursor: pointer; line-height: 1; transition: .2s; }
+        .close:hover { color: var(--ix-bad); }
         .form-group { margin-bottom: 14px; }
-        .form-group label, .form-row-3 label { display: block; margin-bottom: 6px; color: rgba(255,255,255,0.5); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
-        .form-group input, .form-group textarea, .form-row-3 input { width: 100%; padding: 11px 13px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; font-family: inherit; font-size: 13px; color: white; transition: 0.2s; }
-        .form-group input::placeholder, .form-group textarea::placeholder, .form-row-3 input::placeholder { color: rgba(255,255,255,0.2); }
-        .form-group input:focus, .form-group textarea:focus, .form-row-3 input:focus { outline: none; border-color: rgba(102,126,234,0.4); background: rgba(255,255,255,0.07); }
+        .form-group label, .form-row-3 label { display: block; margin-bottom: 6px; color: var(--ix-muted); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+        .form-group input, .form-group textarea, .form-row-3 input { width: 100%; padding: 11px 13px; background: var(--ix-ivory); border: 1px solid var(--ix-line); border-radius: 10px; font-family: inherit; font-size: 14px; color: var(--ix-ink); transition: .2s; }
+        .form-group input::placeholder, .form-group textarea::placeholder, .form-row-3 input::placeholder { color: #A5ABB8; }
+        .form-group input:focus, .form-group textarea:focus, .form-row-3 input:focus { outline: none; border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(201,162,75,.2); }
         .form-group textarea { min-height: 90px; resize: vertical; }
         .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-        .upload-area { border: 2px dashed rgba(255,255,255,0.12); border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; transition: 0.25s; background: rgba(255,255,255,0.03); }
-        .upload-area:hover { border-color: rgba(102,126,234,0.4); background: rgba(102,126,234,0.05); }
-        .upload-area.lleno { opacity: 0.45; cursor: not-allowed; }
+        .upload-area { border: 2px dashed var(--ix-gold-2); border-radius: 12px; padding: 20px; text-align: center; cursor: pointer; transition: .25s; background: var(--ix-ivory); }
+        .upload-area:hover { border-color: var(--accent); background: var(--ix-gold-3); }
+        .upload-area.lleno { opacity: .5; cursor: not-allowed; }
         .upload-area input[type="file"] { display: none; }
-        .upload-icon { font-size: 32px; margin-bottom: 6px; }
-        .upload-texto { color: rgba(255,255,255,0.5); font-size: 13px; }
-        .upload-sub { color: rgba(255,255,255,0.25); font-size: 11px; margin-top: 3px; }
-        .upload-espacio { color: #a0b4ff; font-size: 11px; margin-top: 3px; font-weight: 600; }
+        .upload-icon { font-size: 30px; margin-bottom: 6px; }
+        .upload-texto { color: var(--ix-ink); font-size: 13px; font-weight: 600; }
+        .upload-sub { color: var(--ix-muted); font-size: 11.5px; margin-top: 3px; }
+        .upload-espacio { color: #7A5A12; font-size: 11.5px; margin-top: 3px; font-weight: 700; }
         .preview-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 10px; }
-        .preview-item { position: relative; border-radius: 8px; overflow: hidden; height: 75px; background: #111118; border: 1px solid rgba(255,255,255,0.06); }
+        .preview-item { position: relative; border-radius: 10px; overflow: hidden; height: 75px; background: var(--ix-navy); border: 1px solid var(--ix-line); }
         .preview-item img { width: 100%; height: 100%; object-fit: contain; }
-        .preview-remove { position: absolute; top: 3px; right: 3px; background: rgba(231,76,60,0.85); color: white; border: none; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-        .fotos-existentes-titulo { font-size: 11px; color: rgba(255,255,255,0.4); margin-bottom: 7px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .preview-remove { position: absolute; top: 3px; right: 3px; background: rgba(163,59,53,.9); color: #fff; border: none; border-radius: 50%; width: 19px; height: 19px; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .fotos-existentes-titulo { font-size: 11px; color: var(--ix-muted); margin-bottom: 7px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
         .fotos-existentes-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
-        .foto-existente { position: relative; height: 65px; border-radius: 7px; overflow: hidden; background: #111118; border: 1px solid rgba(255,255,255,0.07); cursor: pointer; }
+        .foto-existente { position: relative; height: 65px; border-radius: 9px; overflow: hidden; background: var(--ix-navy); border: 1px solid var(--ix-line); cursor: pointer; }
         .foto-existente img { width: 100%; height: 100%; object-fit: contain; }
-        .foto-existente-num { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.6); color: rgba(255,255,255,0.7); font-size: 9px; text-align: center; padding: 2px; }
-        .detalle-galeria { width: 100%; height: 280px; border-radius: 10px; background: #111118; position: relative; margin-bottom: 18px; overflow: hidden; }
-        .detalle-galeria img { width: 100%; height: 100%; object-fit: contain; position: absolute; top: 0; left: 0; opacity: 0; transition: opacity 0.4s; }
+        .foto-existente-num { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(11,31,58,.7); color: #fff; font-size: 9px; text-align: center; padding: 2px; }
+        .detalle-galeria { width: 100%; height: 280px; border-radius: 12px; background: var(--ix-navy); position: relative; margin-bottom: 18px; overflow: hidden; }
+        .detalle-galeria img { width: 100%; height: 100%; object-fit: contain; position: absolute; top: 0; left: 0; opacity: 0; transition: opacity .4s; }
         .detalle-galeria img.activa { opacity: 1; }
-        .detalle-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 56px; background: linear-gradient(135deg, rgba(102,126,234,0.2), rgba(118,75,162,0.2)); }
+        .detalle-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 56px; background: var(--ix-ivory); color: #CFC8B4; }
         .detalle-info { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-        .detalle-campo { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); padding: 12px; border-radius: 10px; }
-        .detalle-campo-label { font-size: 10px; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
-        .detalle-campo-valor { font-size: 14px; color: white; font-weight: 600; }
-        .detalle-specs { display: flex; gap: 14px; margin-bottom: 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); padding: 12px; border-radius: 10px; flex-wrap: wrap; }
-        .detalle-specs span { font-size: 13px; color: white; font-weight: 600; display: flex; align-items: center; gap: 5px; }
-        .detalle-descripcion { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); padding: 14px; border-radius: 10px; font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.7; }
-        .btn-enviar { width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 700; font-family: inherit; margin-top: 8px; transition: 0.2s; }
-        .btn-enviar:hover { opacity: 0.88; transform: translateY(-1px); }
-        .btn-enviar:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
-        .progress-bar { display: none; width: 100%; height: 5px; background: rgba(255,255,255,0.07); border-radius: 3px; margin-top: 10px; overflow: hidden; }
-        .progress-fill { height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); border-radius: 3px; animation: progreso 2s ease-in-out infinite; }
+        .detalle-campo { background: var(--ix-ivory); border: 1px solid var(--ix-line); padding: 12px; border-radius: 12px; }
+        .detalle-campo-label { font-size: 11px; color: var(--ix-muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 700; margin-bottom: 4px; }
+        .detalle-campo-valor { font-family: var(--ix-serif); font-size: 17px; color: var(--ix-navy); font-weight: 600; }
+        .detalle-specs { display: flex; gap: 14px; margin-bottom: 14px; background: var(--ix-ivory); border: 1px solid var(--ix-line); padding: 12px; border-radius: 12px; flex-wrap: wrap; }
+        .detalle-specs span { font-size: 13.5px; color: var(--ix-ink); font-weight: 700; display: flex; align-items: center; gap: 5px; }
+        .detalle-descripcion { background: var(--ix-ivory); border: 1px solid var(--ix-line); padding: 14px; border-radius: 12px; font-size: 13.5px; color: #4A5468; line-height: 1.7; }
+        .btn-enviar { width: 100%; padding: 13px; background: var(--ix-navy); color: #fff; border: none; border-radius: 999px; cursor: pointer; font-size: 14px; font-weight: 700; font-family: inherit; margin-top: 8px; transition: .2s; }
+        .btn-enviar:hover { background: var(--accent); color: var(--ix-navy); }
+        .btn-enviar:disabled { opacity: .5; cursor: not-allowed; }
+        .progress-bar { display: none; width: 100%; height: 5px; background: #EEE9DB; border-radius: 3px; margin-top: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--ix-navy-3), var(--accent)); border-radius: 3px; animation: progreso 2s ease-in-out infinite; }
         @keyframes progreso { 0% { width: 0%; } 70% { width: 85%; } 100% { width: 95%; } }
-        .info-box { background: rgba(52,152,219,0.1); border-left: 3px solid #3498db; padding: 10px 13px; border-radius: 7px; font-size: 12px; color: rgba(100,180,255,0.8); margin-bottom: 12px; }
+        .info-box { background: var(--ix-info-bg); border-left: 3px solid var(--ix-info); padding: 10px 13px; border-radius: 8px; font-size: 12.5px; color: var(--ix-info); margin-bottom: 12px; }
 
-        /* ===== BARRA FLOTANTE COMPARAR ===== */
-        #comparaBar {
-            position: fixed; bottom: 0; left: 0; right: 0; z-index: 500;
-            background: #1a1a2e; border-top: 2px solid #667eea;
-            box-shadow: 0 -8px 32px rgba(0,0,0,0.5);
-            padding: 12px 16px; display: none;
-            align-items: center; gap: 12px; flex-wrap: wrap;
-        }
+        /* ===== Barra flotante de comparar ===== */
+        #comparaBar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 500; background: #fff; border-top: 3px solid var(--accent); box-shadow: 0 -8px 28px rgba(11,31,58,.16); padding: 12px 16px; display: none; align-items: center; gap: 12px; flex-wrap: wrap; }
         #comparaBar.visible { display: flex; }
-        .compara-bar-titulo { font-size: 13px; font-weight: 700; color: white; white-space: nowrap; }
+        .compara-bar-titulo { font-family: var(--ix-serif); font-size: 15px; font-weight: 600; color: var(--ix-navy); white-space: nowrap; }
         .compara-bar-props { display: flex; gap: 8px; flex: 1; flex-wrap: wrap; min-width: 0; }
-        .compara-chip { display: flex; align-items: center; gap: 6px; background: rgba(102,126,234,0.2); border: 1px solid rgba(102,126,234,0.4); border-radius: 20px; padding: 5px 10px; font-size: 12px; font-weight: 600; color: #a0b4ff; max-width: 140px; }
+        .compara-chip { display: flex; align-items: center; gap: 6px; background: var(--ix-gold-3); border: 1px solid var(--ix-gold-2); border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600; color: #7A5A12; max-width: 150px; }
         .compara-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .compara-chip-x { background: none; border: none; cursor: pointer; color: #a0b4ff; font-size: 15px; line-height: 1; padding: 0; font-weight: bold; flex-shrink: 0; }
-        .compara-chip-x:hover { color: #ff6b6b; }
+        .compara-chip-x { background: none; border: none; cursor: pointer; color: #7A5A12; font-size: 16px; line-height: 1; padding: 0; font-weight: 700; flex-shrink: 0; }
+        .compara-chip-x:hover { color: var(--ix-bad); }
         .compara-bar-btns { display: flex; gap: 8px; flex-shrink: 0; }
-        .btn-ver-compara { padding: 9px 16px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; transition: 0.2s; white-space: nowrap; }
-        .btn-ver-compara:hover { opacity: 0.88; }
-        .btn-limpiar-compara { padding: 9px 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
-        .btn-limpiar-compara:hover { color: white; }
+        .btn-ver-compara { padding: 10px 18px; background: var(--ix-navy); color: #fff; border: none; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; transition: .2s; white-space: nowrap; }
+        .btn-ver-compara:hover { background: var(--accent); color: var(--ix-navy); }
+        .btn-limpiar-compara { padding: 10px 14px; background: #fff; border: 1px solid var(--ix-line); color: var(--ix-muted); border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .btn-limpiar-compara:hover { border-color: var(--ix-bad); color: var(--ix-bad); }
 
-        /* ===== MODAL COMPARAR ===== */
+        /* ===== Ventana de comparación ===== */
         #modalComparar .modal-contenido { max-width: 960px; }
         .compara-tabla-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
         .compara-tabla { width: 100%; border-collapse: collapse; min-width: 460px; }
-        .compara-tabla th { background: linear-gradient(135deg, rgba(102,126,234,0.3), rgba(118,75,162,0.2)); color: white; padding: 12px 14px; font-size: 13px; font-weight: 700; text-align: center; border: 1px solid rgba(255,255,255,0.06); }
-        .compara-tabla th:first-child { background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.4); font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; width: 100px; text-align: left; }
-        .compara-tabla td { padding: 10px 14px; border: 1px solid rgba(255,255,255,0.05); text-align: center; font-size: 13px; color: rgba(255,255,255,0.85); vertical-align: middle; }
-        .compara-tabla td:first-child { font-weight: 700; color: rgba(255,255,255,0.4); font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px; text-align: left; background: rgba(255,255,255,0.02); }
-        .compara-tabla tr:hover td { background: rgba(102,126,234,0.05); }
-        .compara-tabla tr:hover td:first-child { background: rgba(255,255,255,0.04); }
-        .compara-img { width: 100%; height: 110px; object-fit: cover; border-radius: 8px; }
-        .compara-img-placeholder { width: 100%; height: 110px; background: linear-gradient(135deg, rgba(102,126,234,0.2), rgba(118,75,162,0.2)); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 30px; }
-        .compara-precio { font-size: 16px; font-weight: 800; color: #69d08a; }
-        .compara-mejor { background: rgba(39,174,96,0.2); color: #69d08a; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 10px; display: inline-block; margin-top: 4px; border: 1px solid rgba(39,174,96,0.3); }
+        .compara-tabla th { background: var(--ix-navy); color: var(--ix-gold-2); padding: 12px 14px; font-family: var(--ix-serif); font-size: 14px; font-weight: 600; text-align: center; border: none; }
+        .compara-tabla th:first-child { background: var(--ix-ivory); color: var(--ix-muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; width: 100px; text-align: left; font-family: var(--ix-sans); }
+        .compara-tabla td { padding: 11px 14px; border-bottom: 1px solid #F0ECE0; text-align: center; font-size: 13px; color: var(--ix-ink); vertical-align: middle; }
+        .compara-tabla td:first-child { font-weight: 700; color: var(--ix-muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; text-align: left; background: var(--ix-ivory); }
+        .compara-tabla tr:hover td { background: #FBFAF6; }
+        .compara-tabla tr:hover td:first-child { background: #EFEBE0; }
+        .compara-img { width: 100%; height: 110px; object-fit: cover; border-radius: 10px; }
+        .compara-img-placeholder { width: 100%; height: 110px; background: var(--ix-ivory); border: 1px solid var(--ix-line); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 30px; color: #CFC8B4; }
+        .compara-precio { font-family: var(--ix-serif); font-size: 18px; font-weight: 700; color: var(--ix-navy); }
+        .compara-mejor { background: var(--ix-gold-3); color: #7A5A12; border: 1px solid var(--ix-gold-2); font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; display: inline-block; margin-top: 4px; }
         .compara-spec { font-size: 15px; font-weight: 700; }
-        td.compara-destacado { background: rgba(102,126,234,0.1) !important; }
-        .compara-desc { font-size: 11px; color: rgba(255,255,255,0.5); line-height: 1.5; text-align: left; max-width: 180px; }
+        td.compara-destacado { background: var(--ix-gold-3) !important; }
+        .compara-desc { font-size: 11.5px; color: var(--ix-muted); line-height: 1.5; text-align: left; max-width: 180px; }
 
-        /* ===== MODAL MATCHING ===== */
+        /* ===== Ventana de leads interesados ===== */
         #modalMatching .modal-contenido { max-width: 700px; }
-        .matching-header-info { background: linear-gradient(135deg, rgba(39,174,96,0.15), rgba(39,174,96,0.05)); border: 1px solid rgba(39,174,96,0.25); border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; display: flex; align-items: center; gap: 12px; }
-        .matching-header-icon { font-size: 32px; flex-shrink: 0; }
-        .matching-header-texto h3 { color: #69d08a; font-size: 15px; font-weight: 700; margin-bottom: 3px; }
-        .matching-header-texto p { color: rgba(255,255,255,0.4); font-size: 12px; }
+        .matching-header-info { background: var(--ix-ok-bg); border: 1px solid #BBD9CA; border-radius: 14px; padding: 14px 16px; margin-bottom: 18px; display: flex; align-items: center; gap: 12px; }
+        .matching-header-icon { font-size: 30px; flex-shrink: 0; }
+        .matching-header-texto h3 { font-family: var(--ix-serif); color: var(--ix-ok); font-size: 17px; font-weight: 600; margin-bottom: 3px; }
+        .matching-header-texto p { color: var(--ix-muted); font-size: 12.5px; }
         .matching-lista { display: flex; flex-direction: column; gap: 10px; max-height: 400px; overflow-y: auto; padding-right: 4px; -webkit-overflow-scrolling: touch; }
-        .matching-lista::-webkit-scrollbar { width: 4px; }
-        .matching-lista::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
-        .matching-lead { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; transition: 0.2s; }
-        .matching-lead:hover { border-color: rgba(39,174,96,0.3); background: rgba(39,174,96,0.05); }
+        .matching-lead { background: var(--ix-card); border: 1px solid var(--ix-line); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; transition: .2s; }
+        .matching-lead:hover { border-color: var(--ix-gold-2); background: #FBFAF6; }
         .matching-lead-info { flex: 1; min-width: 0; }
-        .matching-lead-nombre { font-size: 14px; font-weight: 700; color: white; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .matching-lead-detalles { font-size: 11px; color: rgba(255,255,255,0.4); display: flex; gap: 10px; flex-wrap: wrap; }
+        .matching-lead-nombre { font-family: var(--ix-serif); font-size: 15px; font-weight: 600; color: var(--ix-navy); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .matching-lead-detalles { font-size: 11.5px; color: var(--ix-muted); display: flex; gap: 10px; flex-wrap: wrap; }
         .matching-lead-detalles span { display: flex; align-items: center; gap: 3px; }
         .matching-score-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; flex-shrink: 0; }
-        .matching-score { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, rgba(39,174,96,0.2), rgba(39,174,96,0.1)); border: 2px solid rgba(39,174,96,0.4); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #69d08a; }
-        .matching-score-label { font-size: 9px; color: rgba(255,255,255,0.3); text-transform: uppercase; }
-        .matching-temp { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 8px; margin-top: 4px; }
-        .matching-temp.MUY_CALIENTE { background: rgba(231,76,60,0.15); color: #ff6b6b; border: 1px solid rgba(231,76,60,0.2); }
-        .matching-temp.CALIENTE { background: rgba(243,156,18,0.15); color: #f9ca74; border: 1px solid rgba(243,156,18,0.2); }
-        .matching-temp.MEDIO { background: rgba(52,152,219,0.15); color: #74b9ff; border: 1px solid rgba(52,152,219,0.2); }
-        .matching-temp.FRIO { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.4); border: 1px solid rgba(255,255,255,0.08); }
-        .btn-wa-matching { display: inline-flex; align-items: center; gap: 5px; padding: 8px 12px; background: #25D366; color: white; border-radius: 8px; text-decoration: none; font-size: 12px; font-weight: 700; transition: 0.2s; white-space: nowrap; flex-shrink: 0; }
-        .btn-wa-matching:hover { background: #20ba5c; }
-        .matching-vacio { text-align: center; padding: 36px 20px; color: rgba(255,255,255,0.3); }
-        .matching-loading { text-align: center; padding: 36px; color: rgba(255,255,255,0.4); font-size: 14px; }
-        .matching-spinner { width: 30px; height: 30px; border: 3px solid rgba(39,174,96,0.2); border-top-color: #69d08a; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 10px; }
+        .matching-score { width: 44px; height: 44px; border-radius: 50%; background: var(--ix-ok-bg); border: 2px solid #BBD9CA; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: var(--ix-ok); }
+        .matching-score-label { font-size: 9px; color: var(--ix-muted); text-transform: uppercase; }
+        .matching-temp { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 999px; margin-top: 4px; }
+        .matching-temp.MUY_CALIENTE { background: var(--ix-bad-bg); color: #8E2E28; border: 1px solid #EBC5C1; }
+        .matching-temp.CALIENTE { background: #FBEBDD; color: #A4511D; border: 1px solid #F1CFAE; }
+        .matching-temp.MEDIO { background: var(--ix-warn-bg); color: var(--ix-warn); border: 1px solid #EDD9A6; }
+        .matching-temp.FRIO { background: var(--ix-info-bg); color: var(--ix-info); border: 1px solid #C6D7EE; }
+        .btn-wa-matching { display: inline-flex; align-items: center; gap: 5px; padding: 9px 14px; background: #25A25A; color: #fff; border-radius: 999px; text-decoration: none; font-size: 12px; font-weight: 700; transition: .2s; white-space: nowrap; flex-shrink: 0; }
+        .btn-wa-matching:hover { background: #1B8648; }
+        .matching-vacio { text-align: center; padding: 36px 20px; color: var(--ix-muted); }
+        .matching-loading { text-align: center; padding: 36px; color: var(--ix-muted); font-size: 14px; }
+        .matching-spinner { width: 30px; height: 30px; border: 3px solid var(--ix-gold-3); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; margin: 0 auto 10px; }
         @keyframes spin { to { transform: rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) { .matching-spinner { animation-duration: 3s; } }
 
-        /* ===== NOTIFICACIÓN MATCHING ===== */
-        #matchingNotif {
-            position: fixed; top: 16px; right: 16px; z-index: 9000;
-            background: linear-gradient(135deg, #14141e, #1a1a2e);
-            border: 1px solid rgba(39,174,96,0.4);
-            border-radius: 14px; padding: 16px 18px;
-            width: min(320px, calc(100vw - 32px));
-            box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(39,174,96,0.1);
-            display: none; animation: slideInRight 0.4s ease;
-        }
+        /* ===== Aviso de coincidencias ===== */
+        #matchingNotif { position: fixed; top: 16px; right: 16px; z-index: 9000; background: #fff; border: 1px solid var(--ix-gold-2); border-top: 4px solid var(--accent); border-radius: 16px; padding: 16px 18px; width: min(320px, calc(100vw - 32px)); box-shadow: 0 20px 60px rgba(11,31,58,.3); display: none; animation: slideInRight .4s ease; }
         @keyframes slideInRight { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
         #matchingNotif.visible { display: block; }
         .notif-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
         .notif-icon { font-size: 26px; flex-shrink: 0; }
-        .notif-titulo { font-size: 13px; font-weight: 700; color: #69d08a; }
-        .notif-sub { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; }
-        .notif-count { font-size: 28px; font-weight: 800; color: white; text-align: center; margin: 8px 0; }
-        .notif-count span { font-size: 13px; color: rgba(255,255,255,0.4); font-weight: 400; }
+        .notif-titulo { font-family: var(--ix-serif); font-size: 15px; font-weight: 600; color: var(--ix-navy); }
+        .notif-sub { font-size: 11.5px; color: var(--ix-muted); margin-top: 2px; }
+        .notif-count { font-family: var(--ix-serif); font-size: 30px; font-weight: 700; color: var(--ix-navy); text-align: center; margin: 8px 0; }
+        .notif-count span { font-family: var(--ix-sans); font-size: 13px; color: var(--ix-muted); font-weight: 400; }
         .notif-btns { display: flex; gap: 8px; }
-        .btn-notif-ver { flex: 1; padding: 9px; background: linear-gradient(135deg, rgba(39,174,96,0.3), rgba(39,174,96,0.2)); border: 1px solid rgba(39,174,96,0.4); color: #69d08a; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 700; font-family: inherit; transition: 0.2s; }
-        .btn-notif-ver:hover { background: rgba(39,174,96,0.4); color: white; }
-        .btn-notif-cerrar { padding: 9px 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.4); border-radius: 8px; cursor: pointer; font-size: 12px; font-family: inherit; }
-        .btn-notif-cerrar:hover { color: white; }
+        .btn-notif-ver { flex: 1; padding: 10px; background: var(--ix-navy); border: none; color: #fff; border-radius: 999px; cursor: pointer; font-size: 12.5px; font-weight: 700; font-family: inherit; transition: .2s; }
+        .btn-notif-ver:hover { background: var(--accent); color: var(--ix-navy); }
+        .btn-notif-cerrar { padding: 10px 14px; background: #fff; border: 1px solid var(--ix-line); color: var(--ix-muted); border-radius: 999px; cursor: pointer; font-size: 12.5px; font-family: inherit; }
+        .btn-notif-cerrar:hover { border-color: var(--ix-navy); color: var(--ix-navy); }
 
-        /* ===== RESPONSIVE ===== */
+        /* ===== Celular ===== */
         @media (max-width: 768px) {
-            body { padding: 10px; }
+            .top-bar { padding: 10px 14px; }
+            .ix-word { font-size: 19px; }
+            .ix-wrap { padding: 14px 12px 50px; }
             .header { padding: 14px 16px; }
-            .header h1 { font-size: 17px; }
-            .propiedades-grid { grid-template-columns: 1fr; gap: 12px; margin-bottom: 140px; }
+            .header h1 { font-size: 20px; }
+            .propiedades-grid { grid-template-columns: 1fr; gap: 14px; margin-bottom: 140px; }
             .galeria { height: 200px; }
             .detalle-info { grid-template-columns: 1fr; }
             .form-row-3 { grid-template-columns: 1fr; }
-            .modal-contenido { margin: 1% auto; padding: 16px; }
+            .modal-contenido { margin: 1% auto; padding: 18px; }
             .preview-grid { grid-template-columns: repeat(3, 1fr); }
             .fotos-existentes-grid { grid-template-columns: repeat(3, 1fr); }
             .header-buttons { width: 100%; }
-            .btn { padding: 9px 12px; font-size: 12px; }
+            .btn { padding: 9px 14px; font-size: 12px; }
             #comparaBar { padding: 10px 12px; gap: 8px; }
-            .compara-bar-titulo { font-size: 12px; }
             .compara-chip { max-width: 100px; font-size: 11px; }
-            .btn-ver-compara { padding: 8px 12px; font-size: 12px; }
+            .btn-ver-compara { padding: 9px 14px; font-size: 12px; }
             #matchingNotif { top: 10px; right: 10px; }
         }
         @media (max-width: 400px) {
-            .card-botones { flex-wrap: wrap; }
-            .card-botones-2 { flex-wrap: wrap; }
-            .btn-ver, .btn-editar, .btn-comparar-card, .btn-matching-card { font-size: 10px; padding: 8px 3px; }
+            .card-botones, .card-botones-2 { flex-wrap: wrap; }
+            .btn-ver, .btn-editar, .btn-comparar-card, .btn-matching-card { font-size: 10.5px; padding: 8px 3px; }
             .compara-bar-props { display: none; }
         }
     </style>
 </head>
 <body>
-<div class="bg-glow"></div>
-<div class="container">
-    <div class="top-row">
+<div class="top-bar">
+    <a class="ix-brand" href="/historial/{{ cliente_id }}" title="IPOX">
+        <svg class="ix-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#13294B"/><rect x=".75" y=".75" width="30.5" height="30.5" rx="7.25" fill="none" stroke="#C9A24B" stroke-opacity=".55" stroke-width="1.5"/><path d="M7 17 16 8l9 9" fill="none" stroke="#C9A24B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="14.4" y="15" width="3.2" height="9" rx="1.2" fill="#fff"/></svg>
+        <span><span class="ix-word">IPOX</span><span class="ix-sub">CRM Inmobiliario</span></span>
+    </a>
+    <div class="top-actions">
         <div class="lang-selector" id="langSelector">
             <button type="button" class="lang-selector-btn" onclick="toggleLangMenu()">
                 <span>{% if idioma_actual == 'es' %}🇪🇸{% elif idioma_actual == 'en' %}🇺🇸{% elif idioma_actual == 'fr' %}🇫🇷{% elif idioma_actual == 'de' %}🇩🇪{% elif idioma_actual == 'pt' %}🇵🇹{% elif idioma_actual == 'zh' %}🇨🇳{% else %}🇪🇸{% endif %}</span>
@@ -273,7 +287,9 @@
         </div>
         <a href="{{ url_for('logout', cliente_id=cliente_id) }}" class="btn-logout">{{ textos.btn_cerrar_sesion }}</a>
     </div>
+</div>
 
+<div class="ix-wrap">
     {% if not es_dueno and not puede_ver_todo %}
     <div class="rol-banner">👤 <span class="rol-tag">Asesor</span> — modo consulta: puedes ver el inventario y usar el match de leads, pero editar o borrar propiedades está reservado a dueño/gerente.</div>
     {% elif not es_dueno and puede_ver_todo %}
@@ -309,7 +325,7 @@
     </div>
 </div>
 
-<!-- NOTIFICACIÓN MATCHING -->
+<!-- AVISO MATCHING -->
 <div id="matchingNotif">
     <div class="notif-header">
         <div class="notif-icon">🎯</div>
@@ -405,7 +421,7 @@
             </div>
             <div class="form-group">
                 <div class="fotos-existentes-titulo">📸 {{ textos.inv_fotos_actuales }}</div>
-                <div id="galeriaEditContainer" style="position:relative;width:100%;height:180px;background:#111118;border-radius:10px;overflow:hidden;margin-bottom:10px;">
+                <div id="galeriaEditContainer" style="position:relative;width:100%;height:180px;background:var(--ix-navy);border-radius:12px;overflow:hidden;margin-bottom:10px;">
                     <div id="galeriaEditImgs"></div>
                     <button type="button" class="galeria-btn prev" id="editPrev" onclick="cambiarEditFoto(-1)" style="display:none">‹</button>
                     <button type="button" class="galeria-btn next" id="editNext" onclick="cambiarEditFoto(1)" style="display:none">›</button>
@@ -467,11 +483,11 @@
 </div>
 
 <script>
-const clienteId = "{{ cliente_id }}";
-const CSRF_TOKEN = "{{ csrf_token() }}";
+const clienteId = {{ cliente_id|tojson }};
+const CSRF_TOKEN = {{ csrf_token()|tojson }};
 const PUEDE_VER_TODO = {{ 'true' if puede_ver_todo else 'false' }};
 const MAX_FOTOS = 7;
-const MATCH_ID = "{{ match_id }}";
+const MATCH_ID = {{ match_id|tojson }};
 let propiedadesData = [];
 let detalleIdx = 0;
 let editIdx = 0;
@@ -485,27 +501,36 @@ let matchingLeadsCache = null;
 let notifTimer = null;
 
 const T = {
-    sinDescripcion: "{{ textos.inv_sin_descripcion }}",
-    btnVer: "{{ textos.inv_btn_ver }}",
-    btnEditar: "{{ textos.inv_btn_editar }}",
-    confirmarEliminar: "{{ textos.inv_confirmar_eliminar }}",
-    vacioTitulo: "{{ textos.inv_vacio_titulo }}",
-    vacioTexto: "{{ textos.inv_vacio_texto }}",
-    btnAgregar: "{{ textos.inv_btn_agregar }}",
-    sinResultadosTitulo: "{{ textos.inv_sin_resultados_titulo }}",
-    sinResultadosTexto: "{{ textos.inv_sin_resultados_texto }}",
-    espacioMax: "{{ textos.inv_espacio_max }}",
-    espacioRestante: "{{ textos.inv_espacio_restante }}",
-    alertMax: "{{ textos.inv_alert_max }}",
-    alertParcial: "{{ textos.inv_alert_parcial }}",
-    optimizando: "{{ textos.inv_optimizando }}",
-    subiendoFotos: "{{ textos.inv_subiendo_fotos }}",
-    guardando: "{{ textos.inv_guardando }}",
-    btnGuardar: "{{ textos.inv_btn_guardar }}",
-    btnGuardarCambios: "{{ textos.inv_btn_guardar_cambios }}",
-    fotoLabel: "{{ textos.inv_foto_label }}",
-    sinFotos: "{{ textos.inv_sin_fotos }}"
+    sinDescripcion: {{ (textos.inv_sin_descripcion or '')|tojson }},
+    btnVer: {{ (textos.inv_btn_ver or '')|tojson }},
+    btnEditar: {{ (textos.inv_btn_editar or '')|tojson }},
+    confirmarEliminar: {{ (textos.inv_confirmar_eliminar or '')|tojson }},
+    vacioTitulo: {{ (textos.inv_vacio_titulo or '')|tojson }},
+    vacioTexto: {{ (textos.inv_vacio_texto or '')|tojson }},
+    btnAgregar: {{ (textos.inv_btn_agregar or '')|tojson }},
+    sinResultadosTitulo: {{ (textos.inv_sin_resultados_titulo or '')|tojson }},
+    sinResultadosTexto: {{ (textos.inv_sin_resultados_texto or '')|tojson }},
+    espacioMax: {{ (textos.inv_espacio_max or '')|tojson }},
+    espacioRestante: {{ (textos.inv_espacio_restante or '')|tojson }},
+    alertMax: {{ (textos.inv_alert_max or '')|tojson }},
+    alertParcial: {{ (textos.inv_alert_parcial or '')|tojson }},
+    optimizando: {{ (textos.inv_optimizando or '')|tojson }},
+    subiendoFotos: {{ (textos.inv_subiendo_fotos or '')|tojson }},
+    guardando: {{ (textos.inv_guardando or '')|tojson }},
+    btnGuardar: {{ (textos.inv_btn_guardar or '')|tojson }},
+    btnGuardarCambios: {{ (textos.inv_btn_guardar_cambios or '')|tojson }},
+    fotoLabel: {{ (textos.inv_foto_label or '')|tojson }},
+    sinFotos: {{ (textos.inv_sin_fotos or '')|tojson }}
 };
+
+// Escapa texto antes de meterlo en el HTML de la página (evita que nombres de
+// leads, títulos o descripciones ejecuten código en el navegador).
+function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+        return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+    });
+}
+function num(n) { const v = Number(n); return isFinite(v) ? v : 0; }
 
 document.addEventListener('DOMContentLoaded', () => {
     cargarPropiedades();
@@ -533,12 +558,12 @@ async function cargarMatching(propId, esNueva = false) {
     matchingPropIdActual = propId;
     matchingLeadsCache = null;
     try {
-        const res = await fetch(`/matching/${clienteId}/${propId}`);
+        const res = await fetch(`/matching/${encodeURIComponent(clienteId)}/${encodeURIComponent(propId)}`);
         const data = await res.json();
         if (!data.ok) return;
         matchingLeadsCache = data;
         if (esNueva) {
-            document.getElementById('notifCount').innerHTML = `${data.total} <span>leads encontrados</span>`;
+            document.getElementById('notifCount').innerHTML = `${num(data.total)} <span>leads encontrados</span>`;
             document.getElementById('matchingNotif').classList.add('visible');
             if (notifTimer) clearTimeout(notifTimer);
             notifTimer = setTimeout(cerrarNotif, 12000);
@@ -566,27 +591,28 @@ function abrirMatchingConData(data) {
     document.getElementById('matchingPropInfo').textContent = `$${parseFloat(prop.precio).toLocaleString()} • ${prop.ubicacion}`;
     const lista = document.getElementById('matchingLista');
     if (data.leads.length === 0) {
-        lista.innerHTML = `<div class="matching-vacio"><div style="font-size:44px;margin-bottom:10px;">🔍</div><p style="font-size:13px;margin-bottom:5px;color:rgba(255,255,255,0.5);">Sin coincidencias por ahora</p><p style="font-size:11px;">Los leads que busquen en esta zona y presupuesto aparecerán aquí.</p></div>`;
+        lista.innerHTML = `<div class="matching-vacio"><div style="font-size:44px;margin-bottom:10px;">🔍</div><p style="font-size:13.5px;margin-bottom:5px;color:var(--ix-ink);">Sin coincidencias por ahora</p><p style="font-size:12px;">Los leads que busquen en esta zona y presupuesto aparecerán aquí.</p></div>`;
     } else {
         lista.innerHTML = data.leads.map(lead => {
-            const tempClass = lead.temperatura || 'FRIO';
-            const tempEmoji = {'MUY_CALIENTE':'🔥','CALIENTE':'🌡️','MEDIO':'🟡','FRIO':'❄️'}[tempClass] || '❄️';
-            const presupuesto = lead.presupuesto ? `$${parseFloat(String(lead.presupuesto).replace(/[^\d.]/g,'')).toLocaleString()}` : '—';
+            const temps = ['MUY_CALIENTE', 'CALIENTE', 'MEDIO', 'FRIO'];
+            const tempClass = temps.includes(lead.temperatura) ? lead.temperatura : 'FRIO';
+            const tempEmoji = {'MUY_CALIENTE':'🔥','CALIENTE':'🌡️','MEDIO':'🟡','FRIO':'❄️'}[tempClass];
+            const presupuesto = lead.presupuesto ? `$${num(parseFloat(String(lead.presupuesto).replace(/[^\d.]/g,''))).toLocaleString()}` : '—';
             return `
                 <div class="matching-lead">
                     <div class="matching-lead-info">
-                        <div class="matching-lead-nombre">${lead.nombre}</div>
+                        <div class="matching-lead-nombre">${esc(lead.nombre)}</div>
                         <div class="matching-lead-detalles">
-                            <span>📍 ${lead.zona_interes || '—'}</span>
-                            <span>💰 ${presupuesto}</span>
+                            <span>📍 ${esc(lead.zona_interes || '—')}</span>
+                            <span>💰 ${esc(presupuesto)}</span>
                         </div>
                         <div class="matching-temp ${tempClass}">${tempEmoji} ${tempClass.replace('_',' ')}</div>
                     </div>
                     <div class="matching-score-wrap">
-                        <div class="matching-score">${lead.score_match}%</div>
+                        <div class="matching-score">${num(lead.score_match)}%</div>
                         <div class="matching-score-label">match</div>
                     </div>
-                    <a href="${lead.whatsapp_url}" target="_blank" class="btn-wa-matching">💬 WA</a>
+                    <a href="${esc(lead.whatsapp_url)}" target="_blank" rel="noopener noreferrer" class="btn-wa-matching">💬 WA</a>
                 </div>`;
         }).join('');
     }
@@ -632,7 +658,8 @@ function actualizarUIComparar() {
         bar.classList.add('visible');
         chips.innerHTML = comparaSeleccion.map(id => {
             const p = propiedadesData.find(x => x.id == id);
-            return p ? `<div class="compara-chip"><span>${p.titulo.substring(0,18)}${p.titulo.length>18?'…':''}</span><button class="compara-chip-x" onclick="toggleComparar(${id})">×</button></div>` : '';
+            const tit = String(p ? p.titulo : '');
+            return p ? `<div class="compara-chip"><span>${esc(tit.substring(0,18))}${tit.length>18?'…':''}</span><button class="compara-chip-x" onclick="toggleComparar(${num(id)})">×</button></div>` : '';
         }).join('');
     } else { bar.classList.remove('visible'); }
 }
@@ -647,14 +674,14 @@ function abrirComparar() {
     const minPrecio = Math.min(...precios);
     const maxM2 = Math.max(...m2s);
     const tabla = document.getElementById('comparaTabla');
-    let html = `<thead><tr><th></th>${props.map(p => `<th>${p.titulo}</th>`).join('')}</tr></thead><tbody>`;
-    html += `<tr><td>📸</td>${props.map(p => { const imgs = parseImagenes(p.imagen_url); return `<td>${imgs.length > 0 ? `<img src="${imgs[0]}" class="compara-img">` : `<div class="compara-img-placeholder">🏠</div>`}</td>`; }).join('')}</tr>`;
-    html += `<tr><td>💰 Precio</td>${props.map(p => { const precio = parseFloat(p.precio); const esMejor = precio === minPrecio; return `<td class="${esMejor ? 'compara-destacado' : ''}"><div class="compara-precio">$${precio.toLocaleString()}</div>${esMejor && props.length > 1 ? `<div class="compara-mejor">💰 Mejor</div>` : ''}</td>`; }).join('')}</tr>`;
-    html += `<tr><td>📍 Zona</td>${props.map(p => `<td>${p.ubicacion || '—'}</td>`).join('')}</tr>`;
-    html += `<tr><td>🛏️ Habs.</td>${props.map(p => `<td class="compara-spec">${p.habitaciones || '—'}</td>`).join('')}</tr>`;
-    html += `<tr><td>🚿 Baños</td>${props.map(p => `<td class="compara-spec">${p.banos || '—'}</td>`).join('')}</tr>`;
+    let html = `<thead><tr><th></th>${props.map(p => `<th>${esc(p.titulo)}</th>`).join('')}</tr></thead><tbody>`;
+    html += `<tr><td>📸</td>${props.map(p => { const imgs = parseImagenes(p.imagen_url); return `<td>${imgs.length > 0 ? `<img src="${esc(imgs[0])}" class="compara-img" alt="">` : `<div class="compara-img-placeholder">🏠</div>`}</td>`; }).join('')}</tr>`;
+    html += `<tr><td>💰 Precio</td>${props.map(p => { const precio = num(parseFloat(p.precio)); const esMejor = precio === minPrecio; return `<td class="${esMejor ? 'compara-destacado' : ''}"><div class="compara-precio">$${precio.toLocaleString()}</div>${esMejor && props.length > 1 ? `<div class="compara-mejor">💰 Mejor</div>` : ''}</td>`; }).join('')}</tr>`;
+    html += `<tr><td>📍 Zona</td>${props.map(p => `<td>${esc(p.ubicacion || '—')}</td>`).join('')}</tr>`;
+    html += `<tr><td>🛏️ Habs.</td>${props.map(p => `<td class="compara-spec">${esc(p.habitaciones || '—')}</td>`).join('')}</tr>`;
+    html += `<tr><td>🚿 Baños</td>${props.map(p => `<td class="compara-spec">${esc(p.banos || '—')}</td>`).join('')}</tr>`;
     html += `<tr><td>📐 m²</td>${props.map(p => { const m2 = parseFloat(p.metros2) || 0; const esMayor = m2 > 0 && m2 === maxM2; return `<td class="${esMayor && props.length > 1 ? 'compara-destacado' : ''} compara-spec">${m2 > 0 ? `${m2}m²${esMayor && props.length > 1 ? `<br><div class="compara-mejor">📐 Mayor</div>` : ''}` : '—'}</td>`; }).join('')}</tr>`;
-    html += `<tr><td>📋 Desc.</td>${props.map(p => `<td><div class="compara-desc">${p.descripcion ? p.descripcion.substring(0, 80) + (p.descripcion.length > 80 ? '...' : '') : '—'}</div></td>`).join('')}</tr>`;
+    html += `<tr><td>📋 Desc.</td>${props.map(p => `<td><div class="compara-desc">${p.descripcion ? esc(p.descripcion.substring(0, 80)) + (p.descripcion.length > 80 ? '...' : '') : '—'}</div></td>`).join('')}</tr>`;
     html += '</tbody>';
     tabla.innerHTML = html;
     document.getElementById('modalComparar').style.display = 'block';
@@ -678,7 +705,7 @@ function renderPreviewArray(archivos, gridId, tipo) {
             const div = document.createElement('div');
             div.className = 'preview-item';
             const fnRemove = tipo === 'nueva' ? `quitarFotoNueva(${i})` : `quitarFotoEdit(${i})`;
-            div.innerHTML = `<img src="${e.target.result}"><button type="button" class="preview-remove" onclick="${fnRemove}">✕</button>`;
+            div.innerHTML = `<img src="${e.target.result}" alt=""><button type="button" class="preview-remove" onclick="${fnRemove}">✕</button>`;
             grid.appendChild(div);
         };
         reader.readAsDataURL(archivo);
@@ -842,14 +869,14 @@ function verDetalle(propId) {
     document.getElementById("detalleDescripcion").textContent = prop.descripcion || T.sinDescripcion;
     document.getElementById("detalleSpecs").innerHTML = (prop.habitaciones || prop.banos || prop.metros2) ? `
         <div class="detalle-specs">
-            ${prop.habitaciones ? `<span>🛏️ ${prop.habitaciones}</span>` : ''}
-            ${prop.banos ? `<span>🚿 ${prop.banos}</span>` : ''}
-            ${prop.metros2 ? `<span>📐 ${prop.metros2} m²</span>` : ''}
+            ${prop.habitaciones ? `<span>🛏️ ${esc(prop.habitaciones)}</span>` : ''}
+            ${prop.banos ? `<span>🚿 ${esc(prop.banos)}</span>` : ''}
+            ${prop.metros2 ? `<span>📐 ${esc(prop.metros2)} m²</span>` : ''}
         </div>` : '';
     const galeriaEl = document.getElementById("detalleGaleria");
     if (imagenes.length > 0) {
         galeriaEl.innerHTML = imagenes.map((url, i) =>
-            `<img src="${url}" class="${i===0?'activa':''}" style="width:100%;height:100%;object-fit:contain;position:absolute;top:0;left:0;opacity:${i===0?1:0};transition:opacity 0.4s">`
+            `<img src="${esc(url)}" alt="" class="${i===0?'activa':''}" style="width:100%;height:100%;object-fit:contain;position:absolute;top:0;left:0;opacity:${i===0?1:0};transition:opacity 0.4s">`
         ).join('') + (imagenes.length > 1 ? `
             <button type="button" class="galeria-btn prev" onclick="cambiarDetalleImg(-1,${imagenes.length})">‹</button>
             <button type="button" class="galeria-btn next" onclick="cambiarDetalleImg(1,${imagenes.length})">›</button>
@@ -894,7 +921,7 @@ function abrirEditar(propId) {
     document.getElementById("editHabitaciones").value = prop.habitaciones || '';
     document.getElementById("editBanos").value = prop.banos || '';
     document.getElementById("editMetros2").value = prop.metros2 || '';
-    document.getElementById("formEditar").action = `/editar_propiedad/${clienteId}/${prop.id}`;
+    document.getElementById("formEditar").action = `/editar_propiedad/${encodeURIComponent(clienteId)}/${num(prop.id)}`;
     document.getElementById("previewGridEdit").innerHTML = "";
     document.getElementById("btnEditar").disabled = false;
     document.getElementById("btnEditar").textContent = "💾 " + T.btnGuardarCambios;
@@ -905,23 +932,23 @@ function abrirEditar(propId) {
     const contador = document.getElementById("editContador");
     if (editImagenes.length > 0) {
         cont.innerHTML = editImagenes.map((url, i) =>
-            `<img src="${url}" style="width:100%;height:180px;object-fit:contain;position:absolute;top:0;left:0;opacity:${i===0?1:0};transition:opacity 0.4s;">`
+            `<img src="${esc(url)}" alt="" style="width:100%;height:180px;object-fit:contain;position:absolute;top:0;left:0;opacity:${i===0?1:0};transition:opacity 0.4s;">`
         ).join('');
         if (editImagenes.length > 1) {
             prevBtn.style.display = 'flex'; nextBtn.style.display = 'flex';
             contador.style.display = 'block'; contador.textContent = `1/${editImagenes.length}`;
         } else { prevBtn.style.display = 'none'; nextBtn.style.display = 'none'; contador.style.display = 'none'; }
     } else {
-        cont.innerHTML = `<div style="width:100%;height:180px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.3);font-size:40px;">🏠</div>`;
+        cont.innerHTML = `<div style="width:100%;height:180px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.4);font-size:40px;">🏠</div>`;
         prevBtn.style.display = 'none'; nextBtn.style.display = 'none'; contador.style.display = 'none';
     }
     document.getElementById("fotosExistentesGrid").innerHTML = editImagenes.length > 0
         ? editImagenes.map((url, i) => `
             <div class="foto-existente" onclick="irEditFoto(${i})">
-                <img src="${url}" alt="foto ${i+1}">
-                <div class="foto-existente-num">${T.fotoLabel} ${i+1}</div>
+                <img src="${esc(url)}" alt="foto ${i+1}">
+                <div class="foto-existente-num">${esc(T.fotoLabel)} ${i+1}</div>
             </div>`).join('')
-        : `<p style="color:rgba(255,255,255,0.25);font-size:12px;grid-column:1/-1;">${T.sinFotos}</p>`;
+        : `<p style="color:var(--ix-muted);font-size:12px;grid-column:1/-1;">${esc(T.sinFotos)}</p>`;
     document.getElementById("modalEditar").style.display = "block";
 }
 
@@ -957,7 +984,7 @@ function parseImagenes(imagen_url) {
 }
 
 function cargarPropiedades() {
-    propiedadesData = {{ propiedades_json | safe }};
+    propiedadesData = {{ propiedades_json | replace('</', '<\\/') | safe }};
     actualizarEspacioNueva();
     renderPropiedades(propiedadesData);
 }
@@ -974,60 +1001,63 @@ function filtrarPropiedades() {
 function renderPropiedades(lista) {
     const container = document.getElementById("propiedades-container");
     if (!propiedadesData || propiedadesData.length === 0) {
-        container.innerHTML = `<div class="vacio"><div style="font-size:56px;margin-bottom:16px;">📭</div><h2 style="color:rgba(255,255,255,0.3);margin-bottom:8px;">${T.vacioTitulo}</h2><p style="margin-bottom:20px;">${T.vacioTexto}</p>${PUEDE_VER_TODO ? `<button class="btn btn-nuevo" onclick="abrirModal()">➕ ${T.btnAgregar}</button>` : ''}</div>`;
+        container.innerHTML = `<div class="vacio"><div style="font-size:56px;margin-bottom:16px;">📭</div><h2 style="margin-bottom:8px;">${esc(T.vacioTitulo)}</h2><p style="margin-bottom:20px;">${esc(T.vacioTexto)}</p>${PUEDE_VER_TODO ? `<button class="btn btn-nuevo" onclick="abrirModal()">➕ ${esc(T.btnAgregar)}</button>` : ''}</div>`;
         return;
     }
     if (lista.length === 0) {
-        container.innerHTML = `<div class="vacio"><div style="font-size:56px;margin-bottom:16px;">🔍</div><h2 style="color:rgba(255,255,255,0.3);margin-bottom:8px;">${T.sinResultadosTitulo}</h2><p>${T.sinResultadosTexto}</p></div>`;
+        container.innerHTML = `<div class="vacio"><div style="font-size:56px;margin-bottom:16px;">🔍</div><h2 style="margin-bottom:8px;">${esc(T.sinResultadosTitulo)}</h2><p>${esc(T.sinResultadosTexto)}</p></div>`;
         return;
     }
     container.innerHTML = lista.map(prop => {
         const imagenes = parseImagenes(prop.imagen_url);
+        const pid = num(prop.id);
         const galeriaHTML = imagenes.length > 0 ? `
-            <div class="galeria" id="galeria-${prop.id}">
-                ${imagenes.map((url, i) => `<img src="${url}" class="${i===0?'activa':''}" alt="foto ${i+1}">`).join('')}
+            <div class="galeria" id="galeria-${pid}">
+                ${imagenes.map((url, i) => `<img src="${esc(url)}" class="${i===0?'activa':''}" alt="foto ${i+1}">`).join('')}
                 ${imagenes.length > 1 ? `
-                    <button type="button" class="galeria-btn prev" onclick="cambiarFoto('${prop.id}',-1)">‹</button>
-                    <button type="button" class="galeria-btn next" onclick="cambiarFoto('${prop.id}',1)">›</button>
-                    <div class="galeria-nav">${imagenes.map((_,i)=>`<button type="button" class="galeria-dot ${i===0?'activo':''}" onclick="irFoto('${prop.id}',${i})"></button>`).join('')}</div>
+                    <button type="button" class="galeria-btn prev" onclick="cambiarFoto('${pid}',-1)">‹</button>
+                    <button type="button" class="galeria-btn next" onclick="cambiarFoto('${pid}',1)">›</button>
+                    <div class="galeria-nav">${imagenes.map((_,i)=>`<button type="button" class="galeria-dot ${i===0?'activo':''}" onclick="irFoto('${pid}',${i})"></button>`).join('')}</div>
                     <div class="contador-fotos">1/${imagenes.length}</div>` : ''}
-                <div class="compara-badge" id="badge-${prop.id}"></div>
-            </div>` : `<div class="galeria"><div class="galeria-placeholder">🏠</div><div class="compara-badge" id="badge-${prop.id}"></div></div>`;
+                <div class="compara-badge" id="badge-${pid}"></div>
+            </div>` : `<div class="galeria"><div class="galeria-placeholder">🏠</div><div class="compara-badge" id="badge-${pid}"></div></div>`;
         const specsHTML = (prop.habitaciones || prop.banos || prop.metros2) ? `
             <div class="propiedad-specs">
-                ${prop.habitaciones ? `<span>🛏️ ${prop.habitaciones}</span>` : ''}
-                ${prop.banos ? `<span>🚿 ${prop.banos}</span>` : ''}
-                ${prop.metros2 ? `<span>📐 ${prop.metros2}m²</span>` : ''}
+                ${prop.habitaciones ? `<span>🛏️ ${esc(prop.habitaciones)}</span>` : ''}
+                ${prop.banos ? `<span>🚿 ${esc(prop.banos)}</span>` : ''}
+                ${prop.metros2 ? `<span>📐 ${esc(prop.metros2)}m²</span>` : ''}
             </div>` : '';
         const botonesGestion = PUEDE_VER_TODO ? `
-                        <button type="button" class="btn-editar" onclick="abrirEditar(${prop.id})">✏️ ${T.btnEditar}</button>
-                        <form method="POST" action="/eliminar_propiedad/${clienteId}/${prop.id}" style="flex:1" onsubmit="return confirm('${T.confirmarEliminar}')">
-                            <input type="hidden" name="csrf_token" value="${CSRF_TOKEN}">
+                        <button type="button" class="btn-editar" onclick="abrirEditar(${pid})">✏️ ${esc(T.btnEditar)}</button>
+                        <form method="POST" action="/eliminar_propiedad/${encodeURIComponent(clienteId)}/${pid}" style="flex:1" data-confirm="${esc(T.confirmarEliminar)}" onsubmit="return confirm(this.dataset.confirm)">
+                            <input type="hidden" name="csrf_token" value="${esc(CSRF_TOKEN)}">
                             <button type="submit" class="btn-eliminar">🗑️</button>
                         </form>` : '';
+        const sugerencias = Array.isArray(prop.calidad_sugerencias) ? prop.calidad_sugerencias : [];
+        const score = num(prop.calidad_score);
         return `
-            <div class="propiedad-card" id="card-${prop.id}">
+            <div class="propiedad-card" id="card-${pid}">
                 ${galeriaHTML}
                 <div class="propiedad-contenido">
-                    <div class="propiedad-titulo">${prop.titulo}</div>
-                    <div class="propiedad-precio">$${parseFloat(prop.precio).toLocaleString()}</div>
-                    <div class="propiedad-ubicacion">📍 ${prop.ubicacion}</div>
+                    <div class="propiedad-titulo">${esc(prop.titulo)}</div>
+                    <div class="propiedad-precio">$${num(parseFloat(prop.precio)).toLocaleString()}</div>
+                    <div class="propiedad-ubicacion">📍 ${esc(prop.ubicacion)}</div>
                     ${PUEDE_VER_TODO && typeof prop.calidad_score === 'number' ? `
                     <div class="calidad-badge-row">
-                        <span class="calidad-badge ${prop.calidad_score >= 70 ? 'alta' : (prop.calidad_score >= 40 ? 'media' : 'baja')}" title="Score de calidad del listado: qué tan lista está para venderse rápido">
-                            ${prop.calidad_score >= 70 ? '✅' : (prop.calidad_score >= 40 ? '⚠️' : '🚨')} ${prop.calidad_score}/100
+                        <span class="calidad-badge ${score >= 70 ? 'alta' : (score >= 40 ? 'media' : 'baja')}" title="Score de calidad del listado: qué tan lista está para venderse rápido">
+                            ${score >= 70 ? '✅' : (score >= 40 ? '⚠️' : '🚨')} ${score}/100
                         </span>
-                        ${prop.calidad_sugerencias && prop.calidad_sugerencias.length ? `<span class="calidad-sugerencia" title="${prop.calidad_sugerencias.join(' ')}">${prop.calidad_sugerencias[0]}</span>` : ''}
+                        ${sugerencias.length ? `<span class="calidad-sugerencia" title="${esc(sugerencias.join(' '))}">${esc(sugerencias[0])}</span>` : ''}
                     </div>` : ''}
                     ${specsHTML}
-                    <div class="propiedad-descripcion">${prop.descripcion || T.sinDescripcion}</div>
+                    <div class="propiedad-descripcion">${esc(prop.descripcion || T.sinDescripcion)}</div>
                     <div class="card-botones">
-                        <button type="button" class="btn-ver" onclick="verDetalle(${prop.id})">🔍 ${T.btnVer}</button>
+                        <button type="button" class="btn-ver" onclick="verDetalle(${pid})">🔍 ${esc(T.btnVer)}</button>
                         ${botonesGestion}
                     </div>
                     <div class="card-botones-2">
-                        <button type="button" class="btn-comparar-card" id="btnComp-${prop.id}" onclick="toggleComparar(${prop.id})">⚖️ Comp.</button>
-                        <button type="button" class="btn-matching-card" onclick="abrirMatchingCard(${prop.id})">🎯 Leads</button>
+                        <button type="button" class="btn-comparar-card" id="btnComp-${pid}" onclick="toggleComparar(${pid})">⚖️ Comp.</button>
+                        <button type="button" class="btn-matching-card" onclick="abrirMatchingCard(${pid})">🎯 Leads</button>
                     </div>
                 </div>
             </div>`;
