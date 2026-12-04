@@ -1,203 +1,134 @@
+{% set _c = (cliente.color_primario or '')|lower %}{% set acento = cliente.color_primario if (plan_info and 'marca_propia' in plan_info.funciones and _c and _c != '#667eea') else '#C9A24B' %}
 <!DOCTYPE html>
-<html lang="es">
+<html lang="{{ idioma_actual or 'es' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ textos.stats_titulo }} - {{ cliente.nombre }}</title>
+    <title>{{ textos.stats_titulo }} - {{ cliente.nombre }} · IPOX</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230B1F3A%22/%3E%3Cpath d=%22M7 17 16 8l9 9%22 fill=%22none%22 stroke=%22%23C9A24B%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Crect x=%2214.4%22 y=%2215%22 width=%223.2%22 height=%229%22 rx=%221.2%22 fill=%22%23fff%22/%3E%3C/svg%3E">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        :root {
+            --ix-navy:#0B1F3A; --ix-navy-2:#132C50; --ix-navy-3:#1D3A66;
+            --ix-gold:#C9A24B; --ix-gold-2:#E6D3A0; --ix-gold-3:#F7F0DC;
+            --ix-ivory:#F6F4EF; --ix-card:#FFFFFF; --ix-ink:#18233A; --ix-muted:#6B7385; --ix-line:#E8E3D6;
+            --ix-ok:#2F7D5B; --ix-ok-bg:#E6F2EC; --ix-warn:#8F6410; --ix-warn-bg:#FBF1D9;
+            --ix-bad:#A33B35; --ix-bad-bg:#F8E6E4; --ix-info:#2B5C9A; --ix-info-bg:#E4EDF8;
+            --ix-serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+            --ix-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+            --ix-radius:16px; --ix-shadow:0 1px 2px rgba(11,31,58,.05), 0 10px 28px rgba(11,31,58,.07);
+            --accent: {{ acento }};
+        }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        html, body {
-            font-family: 'Inter', 'Segoe UI', sans-serif;
-            background: #0a0a0f; min-height: 100vh; overflow-y: auto;
-        }
-        .bg-glow {
-            position: fixed; inset: 0; pointer-events: none;
-            background: radial-gradient(ellipse at 20% 10%, rgba(102,126,234,0.12) 0%, transparent 50%);
-        }
-        .grid-bg {
-            position: fixed; inset: 0; pointer-events: none;
-            background-image:
-                linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
-            background-size: 50px 50px;
-        }
-        .stats-container { max-width: 1200px; margin: 0 auto; padding: 20px 16px; position: relative; z-index: 1; }
+        html { -webkit-text-size-adjust: 100%; }
+        body { font-family: var(--ix-sans); background: var(--ix-ivory); color: var(--ix-ink); line-height: 1.45; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+        .ix-wrap { max-width: 1200px; margin: 0 auto; padding: 22px 20px 60px; }
 
-        /* TOP BAR */
-        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
-        .back-button {
-            display: inline-flex; align-items: center; gap: 6px;
-            padding: 10px 18px;
-            background: rgba(255,255,255,0.07);
-            border: 1px solid rgba(255,255,255,0.1);
-            color: white; text-decoration: none; border-radius: 10px;
-            font-weight: 600; font-size: 13px; transition: 0.2s;
-        }
-        .back-button:hover { background: rgba(255,255,255,0.12); }
-        .top-bar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-        /* LANG SELECTOR */
+        /* ===== Barra superior con la marca ===== */
+        .top-bar { background: linear-gradient(180deg, var(--ix-navy), var(--ix-navy-2)); padding: 12px 26px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 3px solid var(--accent); }
+        .ix-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; }
+        .ix-mark { width: 36px; height: 36px; flex: none; }
+        .ix-word { font-family: var(--ix-serif); font-size: 22px; letter-spacing: .3em; font-weight: 600; line-height: 1; display: block; }
+        .ix-sub { display: block; font-size: 9.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--ix-gold-2); margin-top: 6px; font-weight: 500; }
+        .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .lang-selector { position: relative; display: inline-block; }
-        .lang-selector-btn {
-            display: flex; align-items: center; gap: 6px;
-            background: rgba(255,255,255,0.07);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 8px; padding: 9px 12px;
-            cursor: pointer; font-size: 13px; font-weight: 600;
-            color: rgba(255,255,255,0.7); font-family: inherit; transition: 0.2s;
-        }
-        .lang-selector-btn:hover { border-color: rgba(255,255,255,0.25); color: white; }
-        .lang-arrow { font-size: 9px; color: rgba(255,255,255,0.4); transition: transform 0.2s; }
+        .lang-selector-btn { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.25); color: #fff; border-radius: 999px; padding: 7px 14px; cursor: pointer; font: 600 12.5px var(--ix-sans); transition: .2s; }
+        .lang-selector-btn:hover { background: rgba(255,255,255,.15); }
+        .lang-arrow { font-size: 10px; opacity: .7; transition: transform .2s; }
         .lang-selector.abierto .lang-arrow { transform: rotate(180deg); }
-        .lang-menu {
-            display: none; position: absolute; top: calc(100% + 6px); right: 0;
-            background: #1a1a24; border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 10px; min-width: 170px; overflow: hidden;
-            box-shadow: 0 16px 40px rgba(0,0,0,0.5); z-index: 200;
-        }
+        .lang-menu { display: none; position: absolute; top: calc(100% + 8px); right: 0; background: #fff; border-radius: 12px; box-shadow: 0 18px 40px rgba(11,31,58,.28); min-width: 180px; overflow: hidden; z-index: 200; border: 1px solid var(--ix-line); }
         .lang-selector.abierto .lang-menu { display: block; }
-        .lang-menu a {
-            display: flex; align-items: center; gap: 8px;
-            padding: 10px 14px; text-decoration: none;
-            color: rgba(255,255,255,0.6); font-size: 13px; transition: 0.15s;
-        }
-        .lang-menu a:hover { background: rgba(255,255,255,0.05); color: white; }
-        .btn-logout {
-            background: rgba(231,76,60,0.15);
-            border: 1px solid rgba(231,76,60,0.25);
-            color: #ff6b6b; text-decoration: none;
-            padding: 9px 14px; border-radius: 8px;
-            font-weight: 600; font-size: 13px; transition: 0.2s;
-            display: inline-flex; align-items: center; gap: 5px;
-        }
-        .btn-logout:hover { background: rgba(231,76,60,0.25); }
+        .lang-menu a { display: flex; align-items: center; gap: 8px; padding: 11px 16px; text-decoration: none; color: var(--ix-ink); font-size: 13px; }
+        .lang-menu a:hover { background: var(--ix-gold-3); }
+        .btn-logout { color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.4); padding: 7px 16px; border-radius: 999px; font-weight: 600; font-size: 12.5px; transition: .2s; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-logout:hover { background: #fff; color: var(--ix-navy); }
 
-        /* HEADER */
-        .stats-header {
-            background: rgba(255,255,255,0.04);
-            border: 1px solid rgba(255,255,255,0.07);
-            border-radius: 18px; padding: 24px 28px;
-            margin-bottom: 20px; text-align: center;
-        }
-        .stats-header h1 { font-size: 22px; font-weight: 800; color: white; margin-bottom: 8px; }
-        .periodo-label { color: rgba(255,255,255,0.4); font-size: 13px; }
-        .periodo-label strong { color: rgba(255,255,255,0.7); }
+        /* ===== Encabezado ===== */
+        .stats-header { background: var(--ix-card); border: 1px solid var(--ix-line); border-left: 5px solid var(--accent); border-radius: var(--ix-radius); padding: 18px 24px; margin-bottom: 16px; box-shadow: var(--ix-shadow); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .stats-header h1 { font-family: var(--ix-serif); font-size: 24px; font-weight: 600; color: var(--ix-navy); }
+        .periodo-label { color: var(--ix-muted); font-size: 13px; margin-top: 4px; }
+        .periodo-label strong { color: var(--ix-navy); }
+        .back-button { display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; background: #fff; border: 1px solid var(--ix-line); color: var(--ix-navy); text-decoration: none; border-radius: 999px; font-weight: 700; font-size: 13px; transition: .2s; }
+        .back-button:hover { background: var(--ix-navy); border-color: var(--ix-navy); color: #fff; }
 
-        /* FILTROS */
-        .filter-buttons { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-        .filter-btn {
-            padding: 10px 18px;
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.08);
-            color: rgba(255,255,255,0.5);
-            border-radius: 10px; cursor: pointer;
-            font-weight: 600; font-size: 13px; font-family: inherit;
-            transition: 0.2s;
-        }
-        .filter-btn:hover { background: rgba(255,255,255,0.09); color: white; }
-        .filter-btn.active {
-            background: rgba(102,126,234,0.2);
-            border-color: rgba(102,126,234,0.4);
-            color: #a0b4ff;
-        }
+        /* ===== Filtros y descargas ===== */
+        .filter-buttons { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+        .filter-btn { padding: 10px 20px; background: #fff; border: 1px solid var(--ix-line); color: var(--ix-navy); border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 13px; font-family: inherit; transition: .2s; }
+        .filter-btn:hover { background: var(--ix-gold-3); border-color: var(--accent); }
+        .filter-btn.active { background: var(--ix-navy); border-color: var(--ix-navy); color: var(--ix-gold-2); }
+        .download-buttons { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+        .btn-pdf { padding: 9px 16px; background: var(--ix-bad-bg); border: 1px solid #EBC5C1; color: var(--ix-bad); border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 12px; font-family: inherit; transition: .2s; }
+        .btn-pdf:hover { background: var(--ix-bad); border-color: var(--ix-bad); color: #fff; }
+        .filter-btn:focus-visible, .btn-pdf:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-        /* BOTONES PDF */
-        .download-buttons { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
-        .btn-pdf {
-            padding: 9px 16px;
-            background: rgba(231,76,60,0.12);
-            border: 1px solid rgba(231,76,60,0.2);
-            color: #ff8a80; border-radius: 8px; cursor: pointer;
-            font-weight: 600; font-size: 12px; font-family: inherit; transition: 0.2s;
-        }
-        .btn-pdf:hover { background: rgba(231,76,60,0.22); color: white; }
-
-        /* STATS CARDS */
+        /* ===== Tarjetas de cifras ===== */
         .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
-        .stat-card {
-            background: rgba(255,255,255,0.04);
-            border: 1px solid rgba(255,255,255,0.07);
-            border-radius: 16px; padding: 24px 16px; text-align: center;
-            transition: 0.2s;
-        }
-        .stat-card:hover { border-color: rgba(102,126,234,0.3); transform: translateY(-3px); }
-        .stat-number { font-size: 40px; font-weight: 800; color: #a0b4ff; margin: 8px 0; }
-        .stat-label { color: rgba(255,255,255,0.35); font-size: 13px; font-weight: 500; }
+        .stat-card { background: var(--ix-card); border: 1px solid var(--ix-line); border-top: 4px solid var(--accent); border-radius: var(--ix-radius); padding: 24px 16px; text-align: center; box-shadow: var(--ix-shadow); }
+        .stat-number { font-family: var(--ix-serif); font-size: 44px; font-weight: 700; color: var(--ix-navy); margin: 8px 0 2px; line-height: 1.1; }
+        .stat-label { color: var(--ix-muted); font-size: 13px; font-weight: 600; }
 
-        /* GRÁFICAS */
+        /* ===== Gráficas ===== */
         .charts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 30px; }
-        .chart-card {
-            background: rgba(255,255,255,0.04);
-            border: 1px solid rgba(255,255,255,0.07);
-            border-radius: 16px; padding: 22px; transition: 0.2s;
-        }
-        .chart-card:hover { border-color: rgba(102,126,234,0.25); }
-        .chart-title { font-size: 15px; font-weight: 700; color: white; margin-bottom: 18px; }
+        .chart-card { background: var(--ix-card); border: 1px solid var(--ix-line); border-radius: var(--ix-radius); padding: 22px; box-shadow: var(--ix-shadow); }
+        .chart-title { font-family: var(--ix-serif); font-size: 17px; font-weight: 600; color: var(--ix-navy); margin-bottom: 18px; }
         .chart-container { position: relative; height: 280px; width: 100%; }
 
-        /* RESPONSIVE */
         @media (max-width: 768px) {
-            .stats-container { padding: 12px; }
-            .top-bar { gap: 8px; }
-            .back-button { padding: 8px 12px; font-size: 12px; }
-            .stats-header { padding: 18px 16px; }
-            .stats-header h1 { font-size: 18px; }
+            .top-bar { padding: 10px 14px; }
+            .ix-word { font-size: 19px; }
+            .ix-wrap { padding: 14px 12px 50px; }
+            .stats-header { padding: 14px 16px; }
+            .stats-header h1 { font-size: 19px; }
             .stats-grid { grid-template-columns: 1fr; gap: 10px; }
-            .stat-number { font-size: 32px; }
+            .stat-number { font-size: 36px; }
             .charts-grid { grid-template-columns: 1fr; }
-            .chart-container { height: 220px; }
-            .filter-btn { padding: 8px 12px; font-size: 12px; }
+            .chart-container { height: 230px; }
+            .filter-btn { padding: 9px 14px; font-size: 12px; }
             .btn-pdf { padding: 8px 12px; font-size: 11px; }
-            .download-buttons { gap: 6px; }
-        }
-
-        @media (max-width: 480px) {
-            .top-bar-right { width: 100%; justify-content: space-between; }
-            .filter-buttons { gap: 6px; }
-            .filter-btn { padding: 8px 10px; font-size: 11px; }
         }
     </style>
 </head>
 <body>
-<div class="bg-glow"></div>
-<div class="grid-bg"></div>
-
-<div class="stats-container">
-    <div class="top-bar">
-        <a href="{{ url_for('historial', cliente_id=cliente.usuario) }}" class="back-button">← {{ textos.stats_volver }}</a>
-        <div class="top-bar-right">
-            <div class="lang-selector" id="langSelector">
-                <button type="button" class="lang-selector-btn" onclick="toggleLangMenu()">
-                    <span>{% if idioma_actual == 'es' %}🇪🇸{% elif idioma_actual == 'en' %}🇺🇸{% elif idioma_actual == 'fr' %}🇫🇷{% elif idioma_actual == 'de' %}🇩🇪{% elif idioma_actual == 'pt' %}🇵🇹{% elif idioma_actual == 'zh' %}🇨🇳{% else %}🇪🇸{% endif %}</span>
-                    <span>{{ textos['btn_' + idioma_actual] if textos and ('btn_' + idioma_actual) in textos else textos.btn_es }}</span>
-                    <span class="lang-arrow">▾</span>
-                </button>
-                <div class="lang-menu" id="langMenu">
-                    <a href="{{ url_for('cambiar_idioma', lang='es', proximo='stats', cliente_id=cliente.usuario) }}">🇪🇸 {{ textos.btn_es }}</a>
-                    <a href="{{ url_for('cambiar_idioma', lang='en', proximo='stats', cliente_id=cliente.usuario) }}">🇺🇸 {{ textos.btn_en }}</a>
-                    <a href="{{ url_for('cambiar_idioma', lang='fr', proximo='stats', cliente_id=cliente.usuario) }}">🇫🇷 {{ textos.btn_fr }}</a>
-                    <a href="{{ url_for('cambiar_idioma', lang='de', proximo='stats', cliente_id=cliente.usuario) }}">🇩🇪 {{ textos.btn_de }}</a>
-                    <a href="{{ url_for('cambiar_idioma', lang='pt', proximo='stats', cliente_id=cliente.usuario) }}">🇵🇹 {{ textos.btn_pt }}</a>
-                    <a href="{{ url_for('cambiar_idioma', lang='zh', proximo='stats', cliente_id=cliente.usuario) }}">🇨🇳 {{ textos.btn_zh }}</a>
-                </div>
+<div class="top-bar">
+    <a class="ix-brand" href="{{ url_for('historial', cliente_id=cliente.id) }}" title="IPOX">
+        <svg class="ix-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#13294B"/><rect x=".75" y=".75" width="30.5" height="30.5" rx="7.25" fill="none" stroke="#C9A24B" stroke-opacity=".55" stroke-width="1.5"/><path d="M7 17 16 8l9 9" fill="none" stroke="#C9A24B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="14.4" y="15" width="3.2" height="9" rx="1.2" fill="#fff"/></svg>
+        <span><span class="ix-word">IPOX</span><span class="ix-sub">CRM Inmobiliario</span></span>
+    </a>
+    <div class="top-actions">
+        <div class="lang-selector" id="langSelector">
+            <button type="button" class="lang-selector-btn" onclick="toggleLangMenu()">
+                <span>{% if idioma_actual == 'es' %}🇪🇸{% elif idioma_actual == 'en' %}🇺🇸{% elif idioma_actual == 'fr' %}🇫🇷{% elif idioma_actual == 'de' %}🇩🇪{% elif idioma_actual == 'pt' %}🇵🇹{% elif idioma_actual == 'zh' %}🇨🇳{% else %}🇪🇸{% endif %}</span>
+                <span>{{ textos['btn_' + idioma_actual] if textos and ('btn_' + idioma_actual) in textos else textos.btn_es }}</span>
+                <span class="lang-arrow">▾</span>
+            </button>
+            <div class="lang-menu" id="langMenu">
+                <a href="{{ url_for('cambiar_idioma', lang='es', proximo='stats', cliente_id=cliente.id) }}">🇪🇸 {{ textos.btn_es }}</a>
+                <a href="{{ url_for('cambiar_idioma', lang='en', proximo='stats', cliente_id=cliente.id) }}">🇺🇸 {{ textos.btn_en }}</a>
+                <a href="{{ url_for('cambiar_idioma', lang='fr', proximo='stats', cliente_id=cliente.id) }}">🇫🇷 {{ textos.btn_fr }}</a>
+                <a href="{{ url_for('cambiar_idioma', lang='de', proximo='stats', cliente_id=cliente.id) }}">🇩🇪 {{ textos.btn_de }}</a>
+                <a href="{{ url_for('cambiar_idioma', lang='pt', proximo='stats', cliente_id=cliente.id) }}">🇵🇹 {{ textos.btn_pt }}</a>
+                <a href="{{ url_for('cambiar_idioma', lang='zh', proximo='stats', cliente_id=cliente.id) }}">🇨🇳 {{ textos.btn_zh }}</a>
             </div>
-            <a href="{{ url_for('logout', cliente_id=cliente.usuario) }}" class="btn-logout">{{ textos.btn_cerrar_sesion }}</a>
         </div>
+        <a href="{{ url_for('logout', cliente_id=cliente.id) }}" class="btn-logout">{{ textos.btn_cerrar_sesion }}</a>
     </div>
+</div>
 
+<div class="ix-wrap">
     <div class="stats-header">
-        <h1>📊 {{ textos.stats_titulo }} — {{ cliente.nombre }}</h1>
-        <div class="periodo-label">
-            {{ textos.stats_periodo_label }}
-            <strong>
-                {% if stats.periodo == 'semana' %}{{ textos.stats_periodo_semana }}
-                {% elif stats.periodo == 'mes' %}{{ textos.stats_periodo_mes }}
-                {% elif stats.periodo == 'año' %}{{ textos.stats_periodo_anio }}
-                {% else %}{{ textos.stats_periodo_todo }}{% endif %}
-            </strong>
+        <div>
+            <h1>📊 {{ textos.stats_titulo }} — {{ cliente.nombre }}</h1>
+            <div class="periodo-label">
+                {{ textos.stats_periodo_label }}
+                <strong>
+                    {% if stats.periodo == 'semana' %}{{ textos.stats_periodo_semana }}
+                    {% elif stats.periodo == 'mes' %}{{ textos.stats_periodo_mes }}
+                    {% elif stats.periodo == 'año' %}{{ textos.stats_periodo_anio }}
+                    {% else %}{{ textos.stats_periodo_todo }}{% endif %}
+                </strong>
+            </div>
         </div>
+        <a href="{{ url_for('historial', cliente_id=cliente.id) }}" class="back-button">← {{ textos.stats_volver }}</a>
     </div>
 
     <div class="filter-buttons">
@@ -242,57 +173,66 @@
 </div>
 
 <script>
+const URL_STATS = {{ url_for('stats', cliente_id=cliente.id)|tojson }};
+const URL_PDF = {{ url_for('descargar_pdf', cliente_id=cliente.id)|tojson }};
+const TXT_CHART_ZONA = {{ (textos.stats_chart_zona or '')|tojson }};
+
 function toggleLangMenu() { document.getElementById('langSelector').classList.toggle('abierto'); }
 document.addEventListener('click', function(e) {
     const sel = document.getElementById('langSelector');
     if (sel && !sel.contains(e.target)) sel.classList.remove('abierto');
 });
 function cambiarPeriodo(periodo) {
-    window.location.href = "{{ url_for('stats', cliente_id=cliente.usuario) }}?periodo=" + periodo;
+    window.location.href = URL_STATS + "?periodo=" + encodeURIComponent(periodo);
 }
 function descargarPDF(periodo) {
-    window.location.href = "{{ url_for('descargar_pdf', cliente_id=cliente.usuario) }}?periodo=" + periodo;
+    window.location.href = URL_PDF + "?periodo=" + encodeURIComponent(periodo);
 }
 
 const statsData = {{ stats | tojson }};
 
-new Chart(document.getElementById('chartZonas').getContext('2d'), {
-    type: 'bar',
-    data: {
-        labels: Object.keys(statsData.leads_por_zona),
-        datasets: [{
-            label: '{{ textos.stats_chart_zona }}',
-            data: Object.values(statsData.leads_por_zona),
-            backgroundColor: 'rgba(102,126,234,0.7)',
-            borderColor: 'rgba(102,126,234,1)',
-            borderWidth: 1, borderRadius: 6
-        }]
-    },
-    options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { labels: { color: 'rgba(255,255,255,0.6)', font: { size: 11 } } } },
-        scales: {
-            y: { beginAtZero: true, ticks: { color: 'rgba(255,255,255,0.4)' }, grid: { color: 'rgba(255,255,255,0.05)' } },
-            x: { ticks: { color: 'rgba(255,255,255,0.4)' }, grid: { color: 'rgba(255,255,255,0.05)' } }
-        }
-    }
-});
+if (window.Chart) {
+    Chart.defaults.color = '#6B7385';
+    Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Arial, sans-serif';
 
-new Chart(document.getElementById('chartClasificacion').getContext('2d'), {
-    type: 'doughnut',
-    data: {
-        labels: Object.keys(statsData.leads_por_clasificacion),
-        datasets: [{
-            data: Object.values(statsData.leads_por_clasificacion),
-            backgroundColor: ['#27ae60','#f39c12','#e74c3c','#3498db','#8e44ad'],
-            borderWidth: 2, borderColor: '#0a0a0f'
-        }]
-    },
-    options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { labels: { color: 'rgba(255,255,255,0.6)', font: { size: 11 } } } }
-    }
-});
+    new Chart(document.getElementById('chartZonas').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: Object.keys(statsData.leads_por_zona || {}),
+            datasets: [{
+                label: TXT_CHART_ZONA,
+                data: Object.values(statsData.leads_por_zona || {}),
+                backgroundColor: 'rgba(29,58,102,0.85)',
+                borderColor: '#0B1F3A',
+                borderWidth: 1, borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#18233A', font: { size: 11 } } } },
+            scales: {
+                y: { beginAtZero: true, ticks: { color: '#6B7385', precision: 0 }, grid: { color: '#EFEBDF' } },
+                x: { ticks: { color: '#6B7385' }, grid: { display: false } }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('chartClasificacion').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(statsData.leads_por_clasificacion || {}),
+            datasets: [{
+                data: Object.values(statsData.leads_por_clasificacion || {}),
+                backgroundColor: ['#2F7D5B', '#C9A24B', '#A33B35', '#2B5C9A', '#1D3A66'],
+                borderWidth: 3, borderColor: '#FFFFFF'
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { color: '#18233A', font: { size: 11 }, padding: 14 } } }
+        }
+    });
+}
 </script>
 </body>
 </html>
