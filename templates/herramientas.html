@@ -1,55 +1,92 @@
+{% set _c = (cliente.color_primario or '')|lower %}{% set acento = cliente.color_primario if (plan_info and 'marca_propia' in plan_info.funciones and _c and _c != '#667eea') else '#C9A24B' %}
 <!DOCTYPE html>
 <html lang="{{ idioma_actual or 'es' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ textos.herr_titulo }} | {{ cliente.nombre }}</title>
+    <title>{{ textos.herr_titulo }} | {{ cliente.nombre }} · IPOX</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230B1F3A%22/%3E%3Cpath d=%22M7 17 16 8l9 9%22 fill=%22none%22 stroke=%22%23C9A24B%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Crect x=%2214.4%22 y=%2215%22 width=%223.2%22 height=%229%22 rx=%221.2%22 fill=%22%23fff%22/%3E%3C/svg%3E">
     <style>
+        :root {
+            --ix-navy:#0B1F3A; --ix-navy-2:#132C50; --ix-navy-3:#1D3A66;
+            --ix-gold:#C9A24B; --ix-gold-2:#E6D3A0; --ix-gold-3:#F7F0DC;
+            --ix-ivory:#F6F4EF; --ix-card:#FFFFFF; --ix-ink:#18233A; --ix-muted:#6B7385; --ix-line:#E8E3D6;
+            --ix-ok:#2F7D5B; --ix-ok-bg:#E6F2EC; --ix-warn:#8F6410; --ix-warn-bg:#FBF1D9;
+            --ix-bad:#A33B35; --ix-bad-bg:#F8E6E4; --ix-info:#2B5C9A; --ix-info-bg:#E4EDF8;
+            --ix-serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+            --ix-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+            --ix-radius:16px; --ix-shadow:0 1px 2px rgba(11,31,58,.05), 0 10px 28px rgba(11,31,58,.07);
+            --accent: {{ acento }};
+        }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f1f2f6; padding: 20px; }
-        .top-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+        html { -webkit-text-size-adjust: 100%; }
+        body { font-family: var(--ix-sans); background: var(--ix-ivory); color: var(--ix-ink); line-height: 1.45; -webkit-font-smoothing: antialiased; }
+        .ix-wrap { max-width: 1280px; margin: 0 auto; padding: 22px 20px 60px; }
+
+        /* ===== Barra superior con la marca ===== */
+        .top-bar { background: linear-gradient(180deg, var(--ix-navy), var(--ix-navy-2)); padding: 12px 26px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 3px solid var(--accent); }
+        .ix-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; }
+        .ix-mark { width: 36px; height: 36px; flex: none; }
+        .ix-word { font-family: var(--ix-serif); font-size: 22px; letter-spacing: .3em; font-weight: 600; line-height: 1; display: block; }
+        .ix-sub { display: block; font-size: 9.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--ix-gold-2); margin-top: 6px; font-weight: 500; }
+        .top-actions { display: flex; align-items: center; gap: 10px; }
         .lang-selector { position: relative; display: inline-block; }
-        .lang-selector-btn { display: flex; align-items: center; gap: 8px; background: white; border: 1px solid #ddd; border-radius: 8px; padding: 9px 14px; cursor: pointer; font-size: 14px; font-weight: 600; color: #2c3e50; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-        .lang-selector-btn:hover { border-color: #3498db; }
-        .lang-arrow { font-size: 10px; color: #999; transition: transform 0.2s; margin-left: 2px; }
+        .lang-selector-btn { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.25); color: #fff; border-radius: 999px; padding: 7px 14px; cursor: pointer; font: 600 12.5px var(--ix-sans); transition: .2s; }
+        .lang-selector-btn:hover { background: rgba(255,255,255,.15); }
+        .lang-arrow { font-size: 10px; opacity: .7; transition: transform .2s; }
         .lang-selector.abierto .lang-arrow { transform: rotate(180deg); }
-        .lang-menu { display: none; position: absolute; top: calc(100% + 6px); left: 0; background: white; border-radius: 8px; box-shadow: 0 8px 25px rgba(0,0,0,0.18); min-width: 170px; overflow: hidden; z-index: 200; }
+        .lang-menu { display: none; position: absolute; top: calc(100% + 8px); right: 0; background: #fff; border-radius: 12px; box-shadow: 0 18px 40px rgba(11,31,58,.28); min-width: 180px; overflow: hidden; z-index: 200; border: 1px solid var(--ix-line); }
         .lang-selector.abierto .lang-menu { display: block; }
-        .lang-menu a { display: flex; align-items: center; gap: 8px; padding: 10px 14px; text-decoration: none; color: #2c3e50; font-size: 13px; }
-        .lang-menu a:hover { background: #f0f7ff; }
-        .btn-logout { background: #e74c3c; color: white; text-decoration: none; padding: 9px 16px; border-radius: 8px; font-weight: bold; font-size: 13px; box-shadow: 0 2px 8px rgba(231,76,60,0.3); transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; }
-        .btn-logout:hover { background: #c0392b; transform: translateY(-1px); }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
-        .header h1 { color: #2c3e50; font-size: 28px; }
-        .btn-back { background: #3498db; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: bold; transition: 0.2s; }
-        .btn-back:hover { background: #2980b9; }
-        .container { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; }
-        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-        .card h2 { color: #2c3e50; margin-bottom: 20px; font-size: 20px; border-bottom: 3px solid #3498db; padding-bottom: 10px; }
-        .input-group { margin-bottom: 15px; }
-        .input-group label { display: block; color: #2c3e50; font-weight: bold; margin-bottom: 5px; font-size: 14px; }
-        .input-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; font-family: inherit; background: white; transition: 0.2s; }
-        .input-group input:focus { outline: none; border-color: #3498db; background: #f0f7ff; }
-        .periodo-tabs { display: flex; gap: 6px; margin-bottom: 15px; background: #f1f2f6; border-radius: 10px; padding: 4px; }
-        .periodo-tab { flex: 1; padding: 8px 6px; border: none; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; background: transparent; color: #7f8c8d; transition: 0.2s; font-family: inherit; }
-        .periodo-tab.activo { background: white; color: #3498db; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
-        .periodo-tab:hover:not(.activo) { color: #2c3e50; }
-        .periodo-hint { font-size: 11px; color: #95a5a6; margin-top: -10px; margin-bottom: 12px; }
-        .btn-calculate { width: 100%; background: #27ae60; color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; transition: 0.3s; font-family: inherit; }
-        .btn-calculate:hover { background: #229954; transform: translateY(-1px); }
-        .result { background: #f0f7ff; padding: 15px; border-radius: 8px; border-left: 4px solid #3498db; margin-top: 20px; display: none; }
+        .lang-menu a { display: flex; align-items: center; gap: 8px; padding: 11px 16px; text-decoration: none; color: var(--ix-ink); font-size: 13px; }
+        .lang-menu a:hover { background: var(--ix-gold-3); }
+        .btn-logout { color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.4); padding: 7px 16px; border-radius: 999px; font-weight: 600; font-size: 12.5px; transition: .2s; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-logout:hover { background: #fff; color: var(--ix-navy); }
+
+        /* ===== Encabezado ===== */
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; background: var(--ix-card); padding: 18px 24px; border-radius: var(--ix-radius); border: 1px solid var(--ix-line); border-left: 5px solid var(--accent); box-shadow: var(--ix-shadow); flex-wrap: wrap; gap: 12px; }
+        .header h1 { font-family: var(--ix-serif); color: var(--ix-navy); font-size: 26px; font-weight: 600; }
+        .btn-back { display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--ix-line); background: #fff; color: var(--ix-navy); font-weight: 700; font-size: 13px; text-decoration: none; transition: .2s; }
+        .btn-back:hover { background: var(--ix-navy); border-color: var(--ix-navy); color: #fff; }
+
+        /* ===== Calculadoras ===== */
+        .container { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; align-items: start; }
+        .card { background: var(--ix-card); padding: 26px; border-radius: var(--ix-radius); border: 1px solid var(--ix-line); box-shadow: var(--ix-shadow); }
+        .card h2 { font-family: var(--ix-serif); color: var(--ix-navy); margin-bottom: 20px; font-size: 20px; font-weight: 600; border-bottom: 3px solid var(--accent); padding-bottom: 10px; }
+        .input-group { margin-bottom: 16px; }
+        .input-group label { display: block; color: var(--ix-muted); font-weight: 700; margin-bottom: 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+        .input-group input { width: 100%; padding: 12px 14px; border: 1px solid var(--ix-line); border-radius: 10px; font-size: 15px; font-family: inherit; background: var(--ix-ivory); color: var(--ix-ink); transition: .2s; }
+        .input-group input:focus { outline: none; border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(201,162,75,.2); }
+        .periodo-tabs { display: flex; gap: 6px; margin-bottom: 12px; background: var(--ix-ivory); border: 1px solid var(--ix-line); border-radius: 999px; padding: 4px; }
+        .periodo-tab { flex: 1; padding: 8px 6px; border: none; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; background: transparent; color: var(--ix-muted); transition: .2s; font-family: inherit; }
+        .periodo-tab.activo { background: var(--ix-navy); color: var(--ix-gold-2); }
+        .periodo-tab:hover:not(.activo) { color: var(--ix-navy); background: #fff; }
+        .periodo-hint { font-size: 11.5px; color: var(--ix-muted); margin-top: 6px; }
+        .btn-calculate { width: 100%; background: var(--ix-navy); color: #fff; border: none; padding: 13px; border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 14px; transition: .2s; font-family: inherit; }
+        .btn-calculate:hover { background: var(--accent); color: var(--ix-navy); }
+        .btn-calculate:focus-visible, .periodo-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .result { background: var(--ix-gold-3); padding: 16px; border-radius: 12px; border: 1px solid var(--ix-gold-2); border-left: 4px solid var(--accent); margin-top: 20px; display: none; }
         .result.show { display: block; }
-        .result-label { color: #7f8c8d; font-size: 12px; margin-bottom: 4px; }
-        .result-value { color: #27ae60; font-size: 24px; font-weight: bold; }
-        .tabla-resultado { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 13px; }
-        .tabla-resultado th { background: #2c3e50; color: white; padding: 10px; text-align: left; }
-        .tabla-resultado td { padding: 9px 10px; border-bottom: 1px solid #eee; }
-        .tabla-resultado tr:hover td { background: #f0f7ff; }
+        .result-label { color: var(--ix-muted); font-size: 12px; margin-bottom: 4px; font-weight: 600; }
+        .result-value { font-family: var(--ix-serif); color: var(--ix-navy); font-size: 26px; font-weight: 700; }
+        .tabla-resultado { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; border-radius: 10px; overflow: hidden; }
+        .tabla-resultado th { background: var(--ix-navy); color: var(--ix-gold-2); padding: 10px 12px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+        .tabla-resultado td { padding: 9px 12px; border-bottom: 1px solid #F0ECE0; }
+        .tabla-resultado tr:hover td { background: #FBFAF6; }
         .tabla-resultado tr:last-child td { border-bottom: none; }
-        .resumen-final { margin-top: 16px; padding: 14px; background: #e8f8f0; border-radius: 8px; border-left: 4px solid #27ae60; }
-        .resumen-final .label { font-size: 12px; color: #7f8c8d; }
-        .resumen-final .valor { font-size: 20px; font-weight: bold; color: #27ae60; }
-        .resumen-final .ganancia-total { font-size: 13px; color: #555; margin-top: 6px; }
+        .resumen-final { margin-top: 14px; padding: 14px 16px; background: var(--ix-ok-bg); border: 1px solid #BBD9CA; border-left: 4px solid var(--ix-ok); border-radius: 12px; }
+        .resumen-final .label { font-size: 12px; color: var(--ix-muted); font-weight: 600; }
+        .resumen-final .valor { font-family: var(--ix-serif); font-size: 22px; font-weight: 700; color: var(--ix-ok); }
+        .resumen-final .ganancia-total { font-size: 13px; color: #4A5468; margin-top: 6px; }
+
+        @media (max-width: 700px) {
+            .top-bar { padding: 10px 14px; }
+            .ix-word { font-size: 19px; }
+            .ix-wrap { padding: 14px 12px 50px; }
+            .header { padding: 14px 16px; }
+            .header h1 { font-size: 21px; }
+            .container { grid-template-columns: 1fr; }
+            .card { padding: 20px 16px; }
+        }
     </style>
 </head>
 <body>
@@ -119,28 +156,35 @@
 } %}
 {% set h = ht[lang] if lang in ht else ht['es'] %}
 
-<div class="top-row">
-    <div class="lang-selector" id="langSelector">
-        <button type="button" class="lang-selector-btn" onclick="toggleLangMenu()">
-            <span>{% if idioma_actual == 'es' %}🇪🇸{% elif idioma_actual == 'en' %}🇺🇸{% elif idioma_actual == 'fr' %}🇫🇷{% elif idioma_actual == 'de' %}🇩🇪{% elif idioma_actual == 'pt' %}🇵🇹{% elif idioma_actual == 'zh' %}🇨🇳{% else %}🇪🇸{% endif %}</span>
-            <span>{{ textos['btn_' + idioma_actual] if textos and ('btn_' + idioma_actual) in textos else textos.btn_es }}</span>
-            <span class="lang-arrow">▾</span>
-        </button>
-        <div class="lang-menu" id="langMenu">
-            <a href="{{ url_for('cambiar_idioma', lang='es', proximo='herramientas', cliente_id=cliente.usuario) }}">🇪🇸 {{ textos.btn_es }}</a>
-            <a href="{{ url_for('cambiar_idioma', lang='en', proximo='herramientas', cliente_id=cliente.usuario) }}">🇺🇸 {{ textos.btn_en }}</a>
-            <a href="{{ url_for('cambiar_idioma', lang='fr', proximo='herramientas', cliente_id=cliente.usuario) }}">🇫🇷 {{ textos.btn_fr }}</a>
-            <a href="{{ url_for('cambiar_idioma', lang='de', proximo='herramientas', cliente_id=cliente.usuario) }}">🇩🇪 {{ textos.btn_de }}</a>
-            <a href="{{ url_for('cambiar_idioma', lang='pt', proximo='herramientas', cliente_id=cliente.usuario) }}">🇵🇹 {{ textos.btn_pt }}</a>
-            <a href="{{ url_for('cambiar_idioma', lang='zh', proximo='herramientas', cliente_id=cliente.usuario) }}">🇨🇳 {{ textos.btn_zh }}</a>
+<div class="top-bar">
+    <a class="ix-brand" href="{{ url_for('historial', cliente_id=cliente.id) }}" title="IPOX">
+        <svg class="ix-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#13294B"/><rect x=".75" y=".75" width="30.5" height="30.5" rx="7.25" fill="none" stroke="#C9A24B" stroke-opacity=".55" stroke-width="1.5"/><path d="M7 17 16 8l9 9" fill="none" stroke="#C9A24B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="14.4" y="15" width="3.2" height="9" rx="1.2" fill="#fff"/></svg>
+        <span><span class="ix-word">IPOX</span><span class="ix-sub">CRM Inmobiliario</span></span>
+    </a>
+    <div class="top-actions">
+        <div class="lang-selector" id="langSelector">
+            <button type="button" class="lang-selector-btn" onclick="toggleLangMenu()">
+                <span>{% if idioma_actual == 'es' %}🇪🇸{% elif idioma_actual == 'en' %}🇺🇸{% elif idioma_actual == 'fr' %}🇫🇷{% elif idioma_actual == 'de' %}🇩🇪{% elif idioma_actual == 'pt' %}🇵🇹{% elif idioma_actual == 'zh' %}🇨🇳{% else %}🇪🇸{% endif %}</span>
+                <span>{{ textos['btn_' + idioma_actual] if textos and ('btn_' + idioma_actual) in textos else textos.btn_es }}</span>
+                <span class="lang-arrow">▾</span>
+            </button>
+            <div class="lang-menu" id="langMenu">
+                <a href="{{ url_for('cambiar_idioma', lang='es', proximo='herramientas', cliente_id=cliente.id) }}">🇪🇸 {{ textos.btn_es }}</a>
+                <a href="{{ url_for('cambiar_idioma', lang='en', proximo='herramientas', cliente_id=cliente.id) }}">🇺🇸 {{ textos.btn_en }}</a>
+                <a href="{{ url_for('cambiar_idioma', lang='fr', proximo='herramientas', cliente_id=cliente.id) }}">🇫🇷 {{ textos.btn_fr }}</a>
+                <a href="{{ url_for('cambiar_idioma', lang='de', proximo='herramientas', cliente_id=cliente.id) }}">🇩🇪 {{ textos.btn_de }}</a>
+                <a href="{{ url_for('cambiar_idioma', lang='pt', proximo='herramientas', cliente_id=cliente.id) }}">🇵🇹 {{ textos.btn_pt }}</a>
+                <a href="{{ url_for('cambiar_idioma', lang='zh', proximo='herramientas', cliente_id=cliente.id) }}">🇨🇳 {{ textos.btn_zh }}</a>
+            </div>
         </div>
+        <a href="{{ url_for('logout', cliente_id=cliente.id) }}" class="btn-logout">{{ textos.btn_cerrar_sesion }}</a>
     </div>
-    <a href="{{ url_for('logout', cliente_id=cliente.usuario) }}" class="btn-logout">{{ textos.btn_cerrar_sesion }}</a>
 </div>
 
+<div class="ix-wrap">
 <div class="header">
     <h1>🧮 {{ textos.herr_titulo }}</h1>
-    <a href="{{ url_for('historial', cliente_id=cliente.usuario) }}" class="btn-back">{{ textos.herr_volver }}</a>
+    <a href="{{ url_for('historial', cliente_id=cliente.id) }}" class="btn-back">{{ textos.herr_volver }}</a>
 </div>
 
 <div class="container">
@@ -158,9 +202,9 @@
         <div class="input-group">
             <label>{{ h.periodo_label }}</label>
             <div class="periodo-tabs">
-                <button type="button" class="periodo-tab" onclick="setPeriodo('dias')">{{ h.tab_dias }}</button>
-                <button type="button" class="periodo-tab" onclick="setPeriodo('meses')">{{ h.tab_meses }}</button>
-                <button type="button" class="periodo-tab activo" onclick="setPeriodo('anos')">{{ h.tab_anos }}</button>
+                <button type="button" class="periodo-tab" onclick="setPeriodo('dias', this)">{{ h.tab_dias }}</button>
+                <button type="button" class="periodo-tab" onclick="setPeriodo('meses', this)">{{ h.tab_meses }}</button>
+                <button type="button" class="periodo-tab activo" onclick="setPeriodo('anos', this)">{{ h.tab_anos }}</button>
             </div>
             <input type="number" id="cantidad_periodos" placeholder="5" value="5" min="1">
             <div class="periodo-hint" id="periodoHint">{{ h.hint_anos }}</div>
@@ -227,19 +271,20 @@
         </div>
     </div>
 </div>
+</div><!-- /ix-wrap -->
 
 <script>
 const HINTS = {
-    'dias':  "{{ h.hint_dias }}",
-    'meses': "{{ h.hint_meses }}",
-    'anos':  "{{ h.hint_anos }}"
+    'dias':  {{ h.hint_dias|tojson }},
+    'meses': {{ h.hint_meses|tojson }},
+    'anos':  {{ h.hint_anos|tojson }}
 };
 const LABELS_PERIODO = {
-    'dias':  "{{ h.col_dia }}",
-    'meses': "{{ h.col_mes }}",
-    'anos':  "{{ h.col_ano }}"
+    'dias':  {{ h.col_dia|tojson }},
+    'meses': {{ h.col_mes|tojson }},
+    'anos':  {{ h.col_ano|tojson }}
 };
-const T_GANANCIA = "{{ h.ganancia_total }}";
+const T_GANANCIA = {{ h.ganancia_total|tojson }};
 
 function toggleLangMenu() { document.getElementById('langSelector').classList.toggle('abierto'); }
 document.addEventListener('click', function(e) {
@@ -249,10 +294,10 @@ document.addEventListener('click', function(e) {
 
 let periodoActual = 'anos';
 
-function setPeriodo(tipo) {
+function setPeriodo(tipo, boton) {
     periodoActual = tipo;
     document.querySelectorAll('.periodo-tab').forEach(t => t.classList.remove('activo'));
-    event.target.classList.add('activo');
+    if (boton) boton.classList.add('activo');
     const defaults = { 'dias': 30, 'meses': 12, 'anos': 5 };
     const maximos  = { 'dias': 365, 'meses': 120, 'anos': 50 };
     document.getElementById('periodoHint').textContent = HINTS[tipo];
@@ -284,7 +329,7 @@ function calcularRentabilidad() {
         const valor   = precio * Math.pow(1 + tasaPeriodo, i);
         const ganancia = valor - precio;
         if (i % paso === 0 || i === totalPeriodos) {
-            html += `<tr><td>${i}</td><td>$${formatNum(valor)}</td><td style="color:#27ae60;">+$${formatNum(ganancia)}</td></tr>`;
+            html += `<tr><td>${i}</td><td>$${formatNum(valor)}</td><td style="color:var(--ix-ok);font-weight:600;">+$${formatNum(ganancia)}</td></tr>`;
         }
         valorFinal = valor;
     }
@@ -292,7 +337,7 @@ function calcularRentabilidad() {
     document.getElementById('valorFinal').textContent = '$' + formatNum(valorFinal);
     document.getElementById('gananciaTotalLabel').textContent =
         T_GANANCIA + ': +$' + formatNum(valorFinal - precio) +
-        ' (' + (((valorFinal - precio) / precio) * 100).toFixed(1) + '%)';
+        ' (' + (precio > 0 ? (((valorFinal - precio) / precio) * 100).toFixed(1) : '0.0') + '%)';
     document.getElementById('resultado_rentabilidad').classList.add('show');
 }
 
