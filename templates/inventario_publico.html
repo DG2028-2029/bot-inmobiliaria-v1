@@ -487,37 +487,38 @@
 </div>
 
 <script>
-    const propiedades = {{ propiedades_json | safe }};
-    const whatsapp = "{{ whatsapp }}";
+    const propiedades = {{ propiedades_json | replace('</', '<\\/') | safe }};
+    const whatsapp = {{ whatsapp|tojson }};
     const container = document.getElementById("propiedades-container");
+    function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
     let detalleIdx = 0;
     const fotoActual = {};
     let comparaSeleccion = [];
 
     const T = {
-        disponible:           "{{ t.disponible }}",
-        ver_detalle:          "{{ t.ver_detalle }}",
-        sin_descripcion:      "{{ t.sin_descripcion }}",
-        vacio_titulo:         "{{ t.vacio_titulo }}",
-        vacio_texto:          "{{ t.vacio_texto }}",
-        sin_result_titulo:    "{{ t.sin_result_titulo }}",
-        sin_result_texto:     "{{ t.sin_result_texto }}",
-        consultar_wa_msg:     "{{ t.consultar_wa_msg }}",
-        consultar_wa_short:   "{{ t.consultar_wa_short }}",
-        comparar:             "{{ t.comparar }}",
-        comparando:           "{{ t.comparando }}",
-        compara_precio:       "{{ t.compara_precio }}",
-        compara_ubicacion:    "{{ t.compara_ubicacion }}",
-        compara_habs:         "{{ t.compara_habs }}",
-        compara_banos:        "{{ t.compara_banos }}",
-        compara_m2:           "{{ t.compara_m2 }}",
-        compara_desc:         "{{ t.compara_desc }}",
-        compara_accion:       "{{ t.compara_accion }}",
-        compara_mejor_precio: "{{ t.compara_mejor_precio }}",
-        compara_mas_grande:   "{{ t.compara_mas_grande }}",
-        compara_max:          "{{ t.compara_max }}",
-        compara_min:          "{{ t.compara_min }}",
-        sin_dato:             "{{ t.sin_dato }}",
+        disponible:           {{ (t.disponible or "")|tojson }},
+        ver_detalle:          {{ (t.ver_detalle or "")|tojson }},
+        sin_descripcion:      {{ (t.sin_descripcion or "")|tojson }},
+        vacio_titulo:         {{ (t.vacio_titulo or "")|tojson }},
+        vacio_texto:          {{ (t.vacio_texto or "")|tojson }},
+        sin_result_titulo:    {{ (t.sin_result_titulo or "")|tojson }},
+        sin_result_texto:     {{ (t.sin_result_texto or "")|tojson }},
+        consultar_wa_msg:     {{ (t.consultar_wa_msg or "")|tojson }},
+        consultar_wa_short:   {{ (t.consultar_wa_short or "")|tojson }},
+        comparar:             {{ (t.comparar or "")|tojson }},
+        comparando:           {{ (t.comparando or "")|tojson }},
+        compara_precio:       {{ (t.compara_precio or "")|tojson }},
+        compara_ubicacion:    {{ (t.compara_ubicacion or "")|tojson }},
+        compara_habs:         {{ (t.compara_habs or "")|tojson }},
+        compara_banos:        {{ (t.compara_banos or "")|tojson }},
+        compara_m2:           {{ (t.compara_m2 or "")|tojson }},
+        compara_desc:         {{ (t.compara_desc or "")|tojson }},
+        compara_accion:       {{ (t.compara_accion or "")|tojson }},
+        compara_mejor_precio: {{ (t.compara_mejor_precio or "")|tojson }},
+        compara_mas_grande:   {{ (t.compara_mas_grande or "")|tojson }},
+        compara_max:          {{ (t.compara_max or "")|tojson }},
+        compara_min:          {{ (t.compara_min or "")|tojson }},
+        sin_dato:             {{ (t.sin_dato or "")|tojson }},
     };
 
     // ✅ Cerrar modales al hacer tap fuera — funciona bien en iOS
@@ -576,7 +577,7 @@
             bar.classList.add('visible');
             chips.innerHTML = comparaSeleccion.map(id => {
                 const p = propiedades.find(x => x.id == id);
-                return p ? `<div class="compara-chip"><span>${p.titulo.substring(0,18)}${p.titulo.length>18?'…':''}</span><button class="compara-chip-x" onclick="toggleComparar(${id})">×</button></div>` : '';
+                return p ? `<div class="compara-chip"><span>${esc(p.titulo.substring(0,18))}${p.titulo.length>18?'…':''}</span><button class="compara-chip-x" onclick="toggleComparar(${id})">×</button></div>` : '';
             }).join('');
         } else {
             bar.classList.remove('visible');
@@ -593,11 +594,11 @@
         const minPrecio = Math.min(...precios);
         const maxM2 = Math.max(...m2s);
         const tabla = document.getElementById('comparaTabla');
-        let html = `<thead><tr><th></th>${props.map(p => `<th>${p.titulo}</th>`).join('')}</tr></thead><tbody>`;
+        let html = `<thead><tr><th></th>${props.map(p => `<th>${esc(p.titulo)}</th>`).join('')}</tr></thead><tbody>`;
         // Imagen
         html += `<tr><td>📸</td>${props.map(p => {
             const imgs = parseImagenes(p.imagen_url);
-            return `<td>${imgs.length > 0 ? `<img src="${imgs[0]}" class="compara-img" loading="lazy">` : `<div class="compara-img-placeholder">🏠</div>`}</td>`;
+            return `<td>${imgs.length > 0 ? `<img src="${esc(imgs[0])}" class="compara-img" loading="lazy" alt="">` : `<div class="compara-img-placeholder">🏠</div>`}</td>`;
         }).join('')}</tr>`;
         // Precio
         html += `<tr><td>${T.compara_precio}</td>${props.map(p => {
@@ -606,11 +607,11 @@
             return `<td class="${esMejor ? 'compara-destacado' : ''}"><div class="compara-precio">$${precio.toLocaleString()}</div>${esMejor && props.length > 1 ? `<div class="compara-mejor">${T.compara_mejor_precio}</div>` : ''}</td>`;
         }).join('')}</tr>`;
         // Ubicación
-        html += `<tr><td>${T.compara_ubicacion}</td>${props.map(p => `<td>${p.ubicacion || T.sin_dato}</td>`).join('')}</tr>`;
+        html += `<tr><td>${T.compara_ubicacion}</td>${props.map(p => `<td>${esc(p.ubicacion || T.sin_dato)}</td>`).join('')}</tr>`;
         // Habitaciones
-        html += `<tr><td>${T.compara_habs}</td>${props.map(p => `<td>${p.habitaciones ? '🛏️ ' + p.habitaciones : T.sin_dato}</td>`).join('')}</tr>`;
+        html += `<tr><td>${T.compara_habs}</td>${props.map(p => `<td>${p.habitaciones ? '🛏️ ' + esc(p.habitaciones) : T.sin_dato}</td>`).join('')}</tr>`;
         // Baños
-        html += `<tr><td>${T.compara_banos}</td>${props.map(p => `<td>${p.banos ? '🚿 ' + p.banos : T.sin_dato}</td>`).join('')}</tr>`;
+        html += `<tr><td>${T.compara_banos}</td>${props.map(p => `<td>${p.banos ? '🚿 ' + esc(p.banos) : T.sin_dato}</td>`).join('')}</tr>`;
         // M2
         html += `<tr><td>${T.compara_m2}</td>${props.map(p => {
             const m2 = parseFloat(p.metros2) || 0;
@@ -618,7 +619,7 @@
             return `<td class="${esMayor && props.length > 1 ? 'compara-destacado' : ''}">${m2 > 0 ? `📐 ${m2}m²${esMayor && props.length > 1 ? `<br><div class="compara-mejor">${T.compara_mas_grande}</div>` : ''}` : T.sin_dato}</td>`;
         }).join('')}</tr>`;
         // Descripción
-        html += `<tr><td>${T.compara_desc}</td>${props.map(p => `<td><div class="compara-desc">${p.descripcion ? p.descripcion.substring(0, 100) + (p.descripcion.length > 100 ? '...' : '') : T.sin_dato}</div></td>`).join('')}</tr>`;
+        html += `<tr><td>${T.compara_desc}</td>${props.map(p => `<td><div class="compara-desc">${p.descripcion ? esc(p.descripcion.substring(0, 100)) + (p.descripcion.length > 100 ? '...' : '') : T.sin_dato}</div></td>`).join('')}</tr>`;
         // Acción
         html += `<tr><td>${T.compara_accion}</td>${props.map(p => `<td><a href="https://wa.me/${whatsapp}?text=${encodeURIComponent(T.consultar_wa_short + ' ' + p.titulo)}" target="_blank" rel="noopener noreferrer" class="compara-btn-wa">💬 WhatsApp</a></td>`).join('')}</tr>`;
         html += '</tbody>';
@@ -640,15 +641,15 @@
         document.getElementById("btnWaDetalle").href = `https://wa.me/${whatsapp}?text=${encodeURIComponent(T.consultar_wa_msg + ' ' + prop.titulo + ' - $' + parseFloat(prop.precio).toLocaleString())}`;
         const specsHTML = (prop.habitaciones || prop.banos || prop.metros2) ? `
             <div class="detalle-specs">
-                ${prop.habitaciones ? `<span>🛏️ ${prop.habitaciones}</span>` : ''}
-                ${prop.banos ? `<span>🚿 ${prop.banos}</span>` : ''}
-                ${prop.metros2 ? `<span>📐 ${prop.metros2} m²</span>` : ''}
+                ${prop.habitaciones ? `<span>🛏️ ${esc(prop.habitaciones)}</span>` : ''}
+                ${prop.banos ? `<span>🚿 ${esc(prop.banos)}</span>` : ''}
+                ${prop.metros2 ? `<span>📐 ${esc(prop.metros2)} m²</span>` : ''}
             </div>` : '';
         document.getElementById("detalleSpecs").innerHTML = specsHTML;
         const galeriaEl = document.getElementById("detalleGaleria");
         if (imagenes.length > 0) {
             galeriaEl.innerHTML = imagenes.map((url, i) =>
-                `<img src="${url}" class="${i===0?'activa':''}" alt="foto ${i+1}" loading="${i===0?'eager':'lazy'}">`
+                `<img src="${esc(url)}" class="${i===0?'activa':''}" alt="foto ${i+1}" loading="${i===0?'eager':'lazy'}">`
             ).join('') + (imagenes.length > 1 ? `
                 <button class="galeria-btn prev" onclick="cambiarDetalleImg(-1, ${imagenes.length})">‹</button>
                 <button class="galeria-btn next" onclick="cambiarDetalleImg(1, ${imagenes.length})">›</button>
@@ -691,18 +692,18 @@
 
     function renderPropiedades(lista) {
         if (!propiedades || propiedades.length === 0) {
-            container.innerHTML = `<div class="vacio"><div style="font-size:56px;margin-bottom:16px;">🏡</div><h2 style="color:#7f8c8d;margin-bottom:10px;">${T.vacio_titulo}</h2><p>${T.vacio_texto}</p></div>`;
+            container.innerHTML = `<div class="vacio"><div style="font-size:56px;margin-bottom:16px;">🏡</div><h2 style="color:#7f8c8d;margin-bottom:10px;">${esc(T.vacio_titulo)}</h2><p>${esc(T.vacio_texto)}</p></div>`;
             return;
         }
         if (lista.length === 0) {
-            container.innerHTML = `<div class="vacio"><div style="font-size:56px;margin-bottom:16px;">🔍</div><h2 style="color:#7f8c8d;margin-bottom:10px;">${T.sin_result_titulo}</h2><p>${T.sin_result_texto}</p></div>`;
+            container.innerHTML = `<div class="vacio"><div style="font-size:56px;margin-bottom:16px;">🔍</div><h2 style="color:#7f8c8d;margin-bottom:10px;">${esc(T.sin_result_titulo)}</h2><p>${esc(T.sin_result_texto)}</p></div>`;
             return;
         }
         container.innerHTML = lista.map(prop => {
             const imagenes = parseImagenes(prop.imagen_url);
             const galeriaHTML = imagenes.length > 0 ? `
                 <div class="galeria" id="galeria-${prop.id}">
-                    ${imagenes.map((url, i) => `<img src="${i===0?url:''}" data-src="${url}" class="${i===0?'activa':''}" alt="foto ${i+1}" loading="${i===0?'eager':'lazy'}">`).join('')}
+                    ${imagenes.map((url, i) => `<img src="${i===0?esc(url):''}" data-src="${esc(url)}" class="${i===0?'activa':''}" alt="foto ${i+1}" loading="${i===0?'eager':'lazy'}">`).join('')}
                     ${imagenes.length > 1 ? `
                         <button class="galeria-btn prev" onclick="event.stopPropagation();cambiarFoto('${prop.id}',-1)">‹</button>
                         <button class="galeria-btn next" onclick="event.stopPropagation();cambiarFoto('${prop.id}',1)">›</button>
@@ -716,21 +717,21 @@
 
             const specsHTML = (prop.habitaciones || prop.banos || prop.metros2) ? `
                 <div class="propiedad-specs">
-                    ${prop.habitaciones ? `<span>🛏️ ${prop.habitaciones}</span>` : ''}
-                    ${prop.banos ? `<span>🚿 ${prop.banos}</span>` : ''}
-                    ${prop.metros2 ? `<span>📐 ${prop.metros2}m²</span>` : ''}
+                    ${prop.habitaciones ? `<span>🛏️ ${esc(prop.habitaciones)}</span>` : ''}
+                    ${prop.banos ? `<span>🚿 ${esc(prop.banos)}</span>` : ''}
+                    ${prop.metros2 ? `<span>📐 ${esc(prop.metros2)}m²</span>` : ''}
                 </div>` : '';
 
             return `
                 <div class="propiedad-card" id="card-${prop.id}">
                     ${galeriaHTML}
                     <div class="propiedad-contenido">
-                        <div class="propiedad-titulo">${prop.titulo}</div>
+                        <div class="propiedad-titulo">${esc(prop.titulo)}</div>
                         <div class="propiedad-precio">$${parseFloat(prop.precio).toLocaleString()}</div>
-                        <div class="propiedad-ubicacion">📍 ${prop.ubicacion}</div>
+                        <div class="propiedad-ubicacion">📍 ${esc(prop.ubicacion)}</div>
                         ${specsHTML}
                         <span class="badge-disponible">${T.disponible}</span>
-                        <div class="propiedad-descripcion">${prop.descripcion || ''}</div>
+                        <div class="propiedad-descripcion">${esc(prop.descripcion || '')}</div>
                         <div class="card-botones">
                             <button class="btn-ver-detalle" onclick="verDetalle(${prop.id})">${T.ver_detalle}</button>
                             <a href="https://wa.me/${whatsapp}?text=${encodeURIComponent(T.consultar_wa_short + ' ' + prop.titulo)}" target="_blank" rel="noopener noreferrer" class="btn-consultar">💬 WhatsApp</a>
