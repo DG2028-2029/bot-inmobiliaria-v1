@@ -42,6 +42,10 @@ from pywebpush import webpush, WebPushException
 from legal_content import IDIOMAS, REGIONES, LANG_TO_REGION_DEFAULT
 
 app = Flask(__name__)
+# ✅ Render pasa el tráfico por un proxy: sin esto todas las visitas parecen venir
+# de 127.0.0.1 (el límite de intentos sería uno solo para todo el mundo).
+from werkzeug.middleware.proxy_fix import ProxyFix
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1)
 app.secret_key = config.SECRET_KEY
 
 # ✅ Filtro para parsear JSON dentro de templates (usado en portal_prospecto.html
@@ -1323,7 +1327,7 @@ def generar_pdf_leads(cliente_id, periodo="todo", cliente_nombre="", textos=None
 # ============================================================
 
 @app.route("/admin/login", methods=["GET", "POST"])
-@limiter.limit("5 per minute")
+@limiter.limit("5 per minute", methods=["POST"])
 def admin_login():
     error = None
     if request.method == "POST":
@@ -1373,6 +1377,18 @@ def admin_panel():
         print(f"Error cargando panel admin: {e}")
     return render_template("admin.html", clientes=clientes)
 
+def _aviso_admin(titulo, mensaje):
+    """Pantalla simple de aviso para el admin, con enlace para volver al panel."""
+    return f"""<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPOX</title></head>
+<body style="margin:0;background:#F6F4EF;font-family:system-ui,sans-serif;color:#0B1F3A;">
+<div style="max-width:480px;margin:12vh auto;padding:32px;background:#fff;border-top:4px solid #C9A24B;border-radius:12px;box-shadow:0 4px 20px rgba(11,31,58,.08);">
+<h2 style="font-family:Georgia,'Times New Roman',serif;margin:0 0 12px;">{titulo}</h2>
+<p style="line-height:1.5;margin:0 0 24px;">{mensaje}</p>
+<a href="{url_for('admin_panel')}" style="display:inline-block;background:#0B1F3A;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;">← Volver al panel</a>
+</div></body></html>""", 400
+
 @app.route("/admin/cliente/nuevo", methods=["POST"])
 def admin_nuevo_cliente():
     if not session.get("admin"):
@@ -1386,7 +1402,10 @@ def admin_nuevo_cliente():
         # limitamos su formato; y validamos el email si viene con contenido.
         if not cliente_id_valido(cliente_id):
             print(f"⚠️ admin_nuevo_cliente: id inválido rechazado: {cliente_id}")
-            return redirect(url_for('admin_panel'))
+            return _aviso_admin("ID no válido", "Usa solo letras minúsculas, números, guion y guion bajo (de 3 a 50 caracteres). Ejemplo: juan-realty")
+        ya_existe = supabase.table("clientes").select("id").eq("id", cliente_id).execute()
+        if ya_existe.data:
+            return _aviso_admin("Ese ID ya está en uso", f"Ya existe un cliente con el ID «{cliente_id}». Prueba con otro, por ejemplo agregando la empresa o la ciudad: {cliente_id}-propiedades.")
         email_vendedor = request.form.get("email_vendedor", "").strip()
         if not email_valido(email_vendedor):
             print(f"⚠️ admin_nuevo_cliente: email inválido rechazado: {email_vendedor}")
@@ -3019,7 +3038,7 @@ def seleccion_idioma_login(cliente_id):
     return render_template("bienvenida_login.html", cliente=vendedor)
 
 @app.route("/login/<cliente_id>", methods=["GET","POST"])
-@limiter.limit("5 per minute")
+@limiter.limit("5 per minute", methods=["POST"])
 def login(cliente_id):
     id_clean = cliente_id.lower()
     vendedor = get_cliente(id_clean)
@@ -3088,7 +3107,7 @@ ERROR_MSGS_RESET = {
 }
 
 @app.route("/recuperar/<cliente_id>", methods=["GET", "POST"])
-@limiter.limit("5 per minute")
+@limiter.limit("5 per minute", methods=["POST"])
 def recuperar_password(cliente_id):
     id_clean = cliente_id.lower()
     vendedor = get_cliente(id_clean)
