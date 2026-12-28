@@ -1,7 +1,6 @@
 from flask import Flask, request, render_template, redirect, session, url_for, send_file, jsonify, abort
 from supabase import create_client
 from flask_limiter import Limiter
-from flask_limiter.util import get_remote_address
 from werkzeug.security import check_password_hash, generate_password_hash
 import os
 import re
@@ -46,6 +45,28 @@ app = Flask(__name__)
 # de 127.0.0.1 (el límite de intentos sería uno solo para todo el mundo).
 from werkzeug.middleware.proxy_fix import ProxyFix
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1)
+
+def get_remote_address():
+    """
+    ✅ IP real del visitante en Render. El tráfico pasa por Cloudflare y por los
+    balanceadores internos de Render (IPs 10.x.x.x), así que request.remote_addr
+    NO sirve. Se usa la cabecera que pone Cloudflare (no se puede falsificar desde
+    afuera) y, si no existe, la última IP pública de X-Forwarded-For.
+    La usan el límite de intentos, los logs y el registro de consentimiento.
+    """
+    import ipaddress
+    for cabecera in ('CF-Connecting-IP', 'True-Client-IP'):
+        valor = (request.headers.get(cabecera) or '').strip()
+        if valor:
+            return valor
+    partes = [p.strip() for p in request.headers.get('X-Forwarded-For', '').split(',') if p.strip()]
+    for p in reversed(partes):
+        try:
+            if ipaddress.ip_address(p).is_global:
+                return p
+        except ValueError:
+            continue
+    return request.remote_addr or '0.0.0.0'
 app.secret_key = config.SECRET_KEY
 
 # ✅ Filtro para parsear JSON dentro de templates (usado en portal_prospecto.html
@@ -1376,6 +1397,22 @@ def admin_panel():
         clientes = []
         print(f"Error cargando panel admin: {e}")
     return render_template("admin.html", clientes=clientes)
+
+@app.route("/admin/ip-debug")
+def admin_ip_debug():
+    """Diagnóstico temporal (solo admin): muestra qué IP ve la app. Se puede borrar después."""
+    if not session.get("admin"):
+        return redirect(url_for('admin_login'))
+    h = request.headers
+    return (
+        "<pre style='font-family:monospace;padding:24px;font-size:15px'>"
+        f"IP que usa la app: {get_remote_address()}\n"
+        f"remote_addr:       {request.remote_addr}\n"
+        f"X-Forwarded-For:   {h.get('X-Forwarded-For', '-')}\n"
+        f"CF-Connecting-IP:  {h.get('CF-Connecting-IP', '-')}\n"
+        f"True-Client-IP:    {h.get('True-Client-IP', '-')}\n"
+        "</pre>"
+    )
 
 def _aviso_admin(titulo, mensaje):
     """Pantalla simple de aviso para el admin, con enlace para volver al panel."""
