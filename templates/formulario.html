@@ -142,6 +142,33 @@
             background: #fff;
             box-shadow: 0 0 0 3px rgba(201,162,75,.2);
         }
+
+        /* ===== Preguntas de un toque ===== */
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .chip { position: relative; display: block; cursor: pointer; }
+        .form-group .chip input[type="radio"] {
+            position: absolute; inset: 0; width: 100%; height: 100%;
+            margin: 0; padding: 0; border: 0; background: transparent;
+            opacity: 0; cursor: pointer; box-shadow: none;
+        }
+        .chip span {
+            display: flex; align-items: center; justify-content: center;
+            min-height: 44px; padding: 10px 15px;
+            background: var(--ix-ivory);
+            border: 1px solid var(--ix-line);
+            border-radius: 999px;
+            font-size: 14px; font-weight: 600; color: var(--ix-ink);
+            text-align: center; line-height: 1.25;
+            transition: .15s;
+        }
+        .chip:hover span { border-color: var(--accent); background: var(--ix-gold-3); }
+        .form-group .chip input[type="radio"]:checked + span {
+            background: var(--ix-navy); border-color: var(--ix-navy); color: #fff;
+        }
+        .form-group .chip input[type="radio"]:focus-visible + span {
+            outline: 2px solid var(--accent); outline-offset: 2px;
+        }
+
         .error-box {
             background: var(--ix-bad-bg);
             border: 1px solid #EBC5C1;
@@ -236,6 +263,7 @@
             .success-card { padding: 36px 20px; }
             .brand { padding: 14px 16px; }
             .lang-wrapper { top: 12px; right: 12px; }
+            .chip span { font-size: 14px; padding: 10px 13px; }
         }
     </style>
 </head>
@@ -261,6 +289,11 @@
     'es': 'Email (Opcional)', 'en': 'Email (Optional)',
     'fr': 'Email (Optionnel)', 'de': 'E-Mail (Optional)',
     'pt': 'Email (Opcional)', 'zh': '电子邮件（可选）'
+} %}
+{% set email_ph_texts = {
+    'es': 'correo@ejemplo.com', 'en': 'you@example.com',
+    'fr': 'vous@exemple.fr', 'de': 'sie@beispiel.de',
+    'pt': 'voce@exemplo.com', 'zh': 'you@example.com'
 } %}
 {% set privacy_texts = {
     'es': 'Al enviar este formulario, aceptas el tratamiento de tus datos personales conforme a nuestra política de privacidad.',
@@ -292,7 +325,58 @@
     'fr': "Conditions d'Utilisation", 'de': 'Nutzungsbedingungen',
     'pt': 'Termos de Uso', 'zh': '使用条款'
 } %}
+{% set preg = {
+    'es': {
+        'plazo_t': '¿Cuándo piensas comprar?',
+        'plazo': [('m30', 'Menos de 30 días'), ('1_3m', '1 a 3 meses'), ('3_6m', '3 a 6 meses'), ('despues', 'Más adelante')],
+        'pago_t': '¿Cómo pagarías?',
+        'pago': [('contado', 'Contado'), ('credito_aprobado', 'Crédito aprobado'), ('necesita_credito', 'Necesito crédito'), ('no_se', 'Aún no sé')],
+        'prop_t': '¿Para qué es?',
+        'prop': [('vivir', 'Para vivir'), ('invertir', 'Para invertir'), ('no_se', 'Aún no sé')]
+    },
+    'en': {
+        'plazo_t': 'When do you plan to buy?',
+        'plazo': [('m30', 'Within 30 days'), ('1_3m', '1–3 months'), ('3_6m', '3–6 months'), ('despues', 'Later on')],
+        'pago_t': 'How would you pay?',
+        'pago': [('contado', 'Cash'), ('credito_aprobado', 'Approved loan'), ('necesita_credito', 'I need financing'), ('no_se', 'Not sure yet')],
+        'prop_t': 'What is it for?',
+        'prop': [('vivir', 'To live in'), ('invertir', 'To invest'), ('no_se', 'Not sure yet')]
+    },
+    'fr': {
+        'plazo_t': 'Quand comptez-vous acheter ?',
+        'plazo': [('m30', 'Moins de 30 jours'), ('1_3m', '1 à 3 mois'), ('3_6m', '3 à 6 mois'), ('despues', 'Plus tard')],
+        'pago_t': 'Comment paieriez-vous ?',
+        'pago': [('contado', 'Comptant'), ('credito_aprobado', 'Crédit approuvé'), ('necesita_credito', "J'ai besoin d'un crédit"), ('no_se', 'Je ne sais pas encore')],
+        'prop_t': "C'est pour ?",
+        'prop': [('vivir', 'Y habiter'), ('invertir', 'Investir'), ('no_se', 'Je ne sais pas encore')]
+    },
+    'de': {
+        'plazo_t': 'Wann möchten Sie kaufen?',
+        'plazo': [('m30', 'Innerhalb von 30 Tagen'), ('1_3m', '1–3 Monate'), ('3_6m', '3–6 Monate'), ('despues', 'Später')],
+        'pago_t': 'Wie würden Sie zahlen?',
+        'pago': [('contado', 'Bar'), ('credito_aprobado', 'Finanzierung genehmigt'), ('necesita_credito', 'Ich brauche Finanzierung'), ('no_se', 'Noch unklar')],
+        'prop_t': 'Wofür ist es?',
+        'prop': [('vivir', 'Zum Wohnen'), ('invertir', 'Zur Geldanlage'), ('no_se', 'Noch unklar')]
+    },
+    'pt': {
+        'plazo_t': 'Quando pretende comprar?',
+        'plazo': [('m30', 'Em menos de 30 dias'), ('1_3m', '1 a 3 meses'), ('3_6m', '3 a 6 meses'), ('despues', 'Mais adiante')],
+        'pago_t': 'Como pagaria?',
+        'pago': [('contado', 'À vista'), ('credito_aprobado', 'Crédito aprovado'), ('necesita_credito', 'Preciso de crédito'), ('no_se', 'Ainda não sei')],
+        'prop_t': 'É para quê?',
+        'prop': [('vivir', 'Para morar'), ('invertir', 'Para investir'), ('no_se', 'Ainda não sei')]
+    },
+    'zh': {
+        'plazo_t': '您计划何时购买？',
+        'plazo': [('m30', '30天内'), ('1_3m', '1–3个月'), ('3_6m', '3–6个月'), ('despues', '以后再说')],
+        'pago_t': '您打算如何付款？',
+        'pago': [('contado', '全款'), ('credito_aprobado', '贷款已获批'), ('necesita_credito', '需要贷款'), ('no_se', '暂时不确定')],
+        'prop_t': '购买目的？',
+        'prop': [('vivir', '自住'), ('invertir', '投资'), ('no_se', '暂时不确定')]
+    }
+} %}
 {% set lang = idioma_actual if idioma_actual in sistema_label else 'es' %}
+{% set q = preg[lang] %}
 
 <div class="lang-wrapper">
     <div class="lang-selector" id="langSelector">
@@ -385,11 +469,38 @@
                     <span class="input-icon" style="top:16px;transform:none;">💬</span>
                 </div>
             </div>
+
+            <!-- ✅ Tres preguntas de un toque: ayudan a la inmobiliaria a atenderte primero si es urgente -->
+            <div class="form-group">
+                <span class="form-label" id="lblPlazo">{{ q.plazo_t }}</span>
+                <div class="chips" role="radiogroup" aria-labelledby="lblPlazo">
+                    {% for valor, etiqueta in q.plazo %}
+                    <label class="chip"><input type="radio" name="plazo" value="{{ valor }}" required><span>{{ etiqueta }}</span></label>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="form-group">
+                <span class="form-label" id="lblPago">{{ q.pago_t }}</span>
+                <div class="chips" role="radiogroup" aria-labelledby="lblPago">
+                    {% for valor, etiqueta in q.pago %}
+                    <label class="chip"><input type="radio" name="pago" value="{{ valor }}" required><span>{{ etiqueta }}</span></label>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="form-group">
+                <span class="form-label" id="lblProp">{{ q.prop_t }}</span>
+                <div class="chips" role="radiogroup" aria-labelledby="lblProp">
+                    {% for valor, etiqueta in q.prop %}
+                    <label class="chip"><input type="radio" name="proposito" value="{{ valor }}" required><span>{{ etiqueta }}</span></label>
+                    {% endfor %}
+                </div>
+            </div>
+
             <div class="form-group">
                 <label class="form-label">{{ email_label_texts[lang] }}</label>
                 <div class="input-wrap">
                     <span class="input-icon">📧</span>
-                    <input type="email" name="email" placeholder="correo@ejemplo.com" maxlength="150">
+                    <input type="email" name="email" placeholder="{{ email_ph_texts[lang] }}" maxlength="150">
                 </div>
             </div>
             <div class="checkbox-group">
