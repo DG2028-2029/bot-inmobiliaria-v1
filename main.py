@@ -1220,42 +1220,108 @@ def calcular_entropia_mensaje(texto):
     unicas = set(palabras)
     return (len(unicas) / len(palabras)) if palabras else 0
 
-def motor_scoring_global(d):
-    score = 0
-    msg = d.get("mensaje", "").strip()
-    msg_l = msg.lower()
-    zona = d.get("zona_interes", "").lower()
+# ============================================================
+# ✅ PUNTUACIÓN DE LEADS (0-100) — explicable y sin adivinar
+# Pesos: presupuesto 25 · plazo de compra 25 · forma de pago 20 ·
+#        mensaje 15 · datos de contacto 10 · propósito 5
+# ============================================================
+PLAZOS_VALIDOS = {'m30': 25, '1_3m': 18, '3_6m': 8, 'despues': 2}
+PAGOS_VALIDOS = {'contado': 20, 'credito_aprobado': 16, 'necesita_credito': 8, 'no_se': 3}
+PROPOSITOS_VALIDOS = {'vivir': 5, 'invertir': 5, 'no_se': 1}
+
+# Palabras completas (no pedazos de palabra: así "know" ya no activa "now").
+_PALABRAS_INTENCION = {
+    'comprar', 'compro', 'comprarla', 'comprarlo', 'invertir', 'inversion', 'inversión', 'contado',
+    'visitar', 'visita', 'agendar', 'urgente', 'urgentemente', 'reservar', 'apartar', 'escriturar',
+    'buy', 'purchase', 'invest', 'investment', 'cash', 'tour', 'visit', 'urgent', 'urgently', 'asap', 'reserve',
+    'acheter', 'investir', 'comptant', 'visiter', 'urgent', 'rdv', 'réserver',
+    'kaufen', 'investieren', 'besichtigen', 'besichtigung', 'dringend', 'sofort', 'termin',
+    'investir',
+}
+_PALABRAS_CJK = ('购买', '購買', '买房', '買房', '投资', '投資', '现金', '現金', '紧急', '緊急', '预约', '預約', '看房')
+_NEGACIONES = {'no', 'nunca', 'tampoco', 'sin', 'not', 'never', 'dont', "don't", 'cannot', 'pas', 'jamais',
+               'nicht', 'kein', 'keine', 'nie', 'não', 'nao'}
+_PALABRAS_PREMIUM = {'lujo', 'luxury', 'penthouse', 'roi', 'rentabilidad', 'yield', 'exclusive', 'exclusivo'}
+
+def _presupuesto_a_numero(valor):
     try:
-        p_val = float(re.sub(r'[^\d.]', '', str(d.get("presupuesto", 0))))
-        if p_val >= 1000000: score += 30
-        elif p_val >= 500000: score += 25
-        elif p_val >= 150000: score += 15
-        elif p_val > 0: score += 5
-    except: pass
-    triggers = [
-        "comprar", "invertir", "contado", "urgente", "pago", "visita", "ahora",
-        "buy", "invest", "cash", "closing", "ready", "now", "tour",
-        "acheter", "maintenant", "urgent", "viste", "rdv", "paiement",
-        "kaufen", "jetzt", "sofort", "dringend", "termin",
-        "購買", "現在", "緊急", "預約", "現金", "投資"
-    ]
-    hits = sum(1 for t in triggers if t in msg_l)
-    if hits >= 2: score += 40
-    elif hits == 1: score += 25
-    elif len(msg.split()) > 15: score += 15
-    entropia = calcular_entropia_mensaje(msg)
-    if entropia > 0.8 and len(msg) > 100: score += 20
-    elif len(msg) > 50: score += 10
-    if len(d.get("nombre", "").split()) >= 2: score += 5
-    keywords_premium = ["lujo", "luxury", "penthouse", "roi", "rentabilidad", "yield", "exclusive"]
-    if any(k in msg_l or k in zona for k in keywords_premium):
-        score += 10
-    return min(int(score), 100)
+        limpio = re.sub(r'[^\d.]', '', str(valor or 0))
+        if limpio.count('.') > 1:      # 1.500.000 (formato con puntos) -> 1500000
+            limpio = limpio.replace('.', '')
+        return float(limpio or 0)
+    except Exception:
+        return 0.0
+
+def _intencion_en_mensaje(msg):
+    """Cuenta señales reales de compra en el mensaje, ignorando las negadas ('no quiero comprar')."""
+    texto = (msg or '').lower()
+    tokens = re.findall(r"[\w']+", texto)
+    encontradas = set()
+    for i, tok in enumerate(tokens):
+        if tok in _PALABRAS_INTENCION:
+            previas = tokens[max(0, i - 3):i]
+            if not any(n in _NEGACIONES for n in previas):
+                encontradas.add(tok)
+    for pal in _PALABRAS_CJK:
+        pos = texto.find(pal)
+        if pos != -1 and not (pos > 0 and texto[pos - 1] in '不没沒别'):
+            encontradas.add(pal)
+    return len(encontradas), tokens
+
+def calcular_score_detallado(d):
+    """Devuelve (puntaje 0-100, motivos) donde motivos es [{'k': clave, 'p': puntos}, ...]."""
+    motivos = []
+    def sumar(clave, pts):
+        if pts > 0:
+            motivos.append({"k": clave, "p": int(pts)})
+        return int(pts)
+
+    total = 0
+
+    # Presupuesto (hasta 25)
+    p_val = _presupuesto_a_numero(d.get("presupuesto", 0))
+    if p_val >= 1000000: pts = 25
+    elif p_val >= 500000: pts = 20
+    elif p_val >= 250000: pts = 15
+    elif p_val >= 150000: pts = 12
+    elif p_val >= 50000: pts = 8
+    elif p_val > 0: pts = 4
+    else: pts = 0
+    total += sumar("presupuesto", pts)
+
+    # Plazo de compra (hasta 25) y forma de pago (hasta 20) — preguntas de un toque
+    total += sumar("plazo", PLAZOS_VALIDOS.get(d.get("plazo_compra"), 0))
+    total += sumar("pago", PAGOS_VALIDOS.get(d.get("forma_pago"), 0))
+
+    # Mensaje (hasta 15): intención real + detalle
+    msg = (d.get("mensaje") or "").strip()
+    hits, tokens = _intencion_en_mensaje(msg)
+    pts = 10 if hits >= 2 else (6 if hits == 1 else 0)
+    if len(tokens) >= 12:
+        pts += 3
+    if any(t in _PALABRAS_PREMIUM for t in tokens):
+        pts += 2
+    total += sumar("mensaje", min(pts, 15))
+
+    # Datos de contacto (hasta 10)
+    pts = 0
+    if len((d.get("nombre") or "").split()) >= 2: pts += 3
+    if (d.get("email") or "").strip(): pts += 4
+    if len(re.sub(r'\D', '', d.get("telefono") or "")) >= 8: pts += 3
+    total += sumar("datos", pts)
+
+    # Propósito (hasta 5)
+    total += sumar("proposito", PROPOSITOS_VALIDOS.get(d.get("proposito"), 0))
+
+    return min(int(total), 100), motivos
+
+def motor_scoring_global(d):
+    return calcular_score_detallado(d)[0]
 
 def calificar_lead_profesional(score):
-    if score >= 85: return "💎 VIP / INVERSIONISTA", "MUY_CALIENTE"
-    elif score >= 65: return "🔥 PROSPECTO A", "CALIENTE"
-    elif score >= 40: return "🟡 SEGUIMIENTO B", "MEDIO"
+    if score >= 80: return "💎 VIP / INVERSIONISTA", "MUY_CALIENTE"
+    elif score >= 60: return "🔥 PROSPECTO A", "CALIENTE"
+    elif score >= 35: return "🟡 SEGUIMIENTO B", "MEDIO"
     return "❄️ LEAD FRIO", "FRIO"
 
 def obtener_leads_por_periodo(cliente_id, periodo="todo"):
@@ -2513,22 +2579,30 @@ def formulario(cliente_id):
             return render_template("formulario.html", enviado=False, cliente_id=id_clean,
                                    textos=textos, cliente_nombre=vendedor['nombre'],
                                    idioma_actual=lang, error="Ingresa un teléfono válido.")
+        # ✅ Preguntas de un toque (plazo, forma de pago, propósito): solo se aceptan
+        # valores conocidos; cualquier otra cosa se ignora (queda vacío).
+        plazo = request.form.get("plazo", "").strip()
+        pago = request.form.get("pago", "").strip()
+        proposito = request.form.get("proposito", "").strip()
         d = {
             "nombre": nombre[:100],
             "telefono": telefono[:30],
             "zona_interes": zona[:100],
             "presupuesto": presupuesto[:30],
             "mensaje": mensaje[:1000],
+            "plazo_compra": plazo if plazo in PLAZOS_VALIDOS else None,
+            "forma_pago": pago if pago in PAGOS_VALIDOS else None,
+            "proposito": proposito if proposito in PROPOSITOS_VALIDOS else None,
             "vendedor": id_clean
         }
-        score_final = motor_scoring_global(d)
-        clasificacion, temperatura = calificar_lead_profesional(score_final)
         email_prospecto = request.form.get("email", "").strip()[:150]
         # ✅ El email es opcional — si viene con formato inválido, lo
         # descartamos en vez de guardarlo (evita que después falle
         # silenciosamente el envío de correos con ese dato basura).
         if not email_valido(email_prospecto):
             email_prospecto = ""
+        score_final, motivos_score = calcular_score_detallado({**d, "email": email_prospecto})
+        clasificacion, temperatura = calificar_lead_profesional(score_final)
         # ✅ Registro de consentimiento — evidencia de que el lead aceptó
         # la política de privacidad: fecha, IP, y qué región/marco legal se le
         # mostró según el idioma del formulario. Esto es lo que un regulador (o
@@ -2539,6 +2613,7 @@ def formulario(cliente_id):
             **d,
             "clasificacion": clasificacion,
             "score": score_final,
+            "score_motivos": json.dumps(motivos_score),
             "temperatura": temperatura,
             "estado": "Nuevo",
             "email": email_prospecto,
@@ -2614,22 +2689,30 @@ def formulario_asesor(cliente_id, asesor_usuario):
             return render_template("formulario.html", enviado=False, cliente_id=id_clean,
                                    textos=textos, cliente_nombre=vendedor['nombre'],
                                    idioma_actual=lang, error="Ingresa un teléfono válido.")
+        # ✅ Preguntas de un toque (plazo, forma de pago, propósito): solo se aceptan
+        # valores conocidos; cualquier otra cosa se ignora (queda vacío).
+        plazo = request.form.get("plazo", "").strip()
+        pago = request.form.get("pago", "").strip()
+        proposito = request.form.get("proposito", "").strip()
         d = {
             "nombre": nombre[:100],
             "telefono": telefono[:30],
             "zona_interes": zona[:100],
             "presupuesto": presupuesto[:30],
             "mensaje": mensaje[:1000],
+            "plazo_compra": plazo if plazo in PLAZOS_VALIDOS else None,
+            "forma_pago": pago if pago in PAGOS_VALIDOS else None,
+            "proposito": proposito if proposito in PROPOSITOS_VALIDOS else None,
             "vendedor": id_clean
         }
-        score_final = motor_scoring_global(d)
-        clasificacion, temperatura = calificar_lead_profesional(score_final)
         email_prospecto = request.form.get("email", "").strip()[:150]
         # ✅ El email es opcional — si viene con formato inválido, lo
         # descartamos en vez de guardarlo (evita que después falle
         # silenciosamente el envío de correos con ese dato basura).
         if not email_valido(email_prospecto):
             email_prospecto = ""
+        score_final, motivos_score = calcular_score_detallado({**d, "email": email_prospecto})
+        clasificacion, temperatura = calificar_lead_profesional(score_final)
         # ✅ Mismo registro de consentimiento que en formulario().
         region_legal_lead = LANG_TO_REGION_DEFAULT.get(lang, 'es-latam')
         lead_data = {
@@ -2637,6 +2720,7 @@ def formulario_asesor(cliente_id, asesor_usuario):
             **d,
             "clasificacion": clasificacion,
             "score": score_final,
+            "score_motivos": json.dumps(motivos_score),
             "temperatura": temperatura,
             "estado": "Nuevo",
             "email": email_prospecto,
@@ -3054,12 +3138,15 @@ def desmarcar_cliente(cliente_id, lead_id):
         lead_data = {
             "nombre": lead.get("nombre", ""), "telefono": lead.get("telefono", ""),
             "zona_interes": lead.get("zona_interes", ""), "presupuesto": lead.get("presupuesto", ""),
-            "mensaje": lead.get("mensaje", "")
+            "mensaje": lead.get("mensaje", ""), "email": lead.get("email", ""),
+            "plazo_compra": lead.get("plazo_compra"), "forma_pago": lead.get("forma_pago"),
+            "proposito": lead.get("proposito")
         }
-        score_nuevo = motor_scoring_global(lead_data)
+        score_nuevo, motivos_nuevos = calcular_score_detallado(lead_data)
         clasificacion_nueva, temperatura_nueva = calificar_lead_profesional(score_nuevo)
         supabase.table("leads").update({
-            "score": score_nuevo, "clasificacion": clasificacion_nueva,
+            "score": score_nuevo, "score_motivos": json.dumps(motivos_nuevos),
+            "clasificacion": clasificacion_nueva,
             "temperatura": temperatura_nueva, "seguimiento_enviado": False,
             "etapa": "contactado"
         }).eq("id", lead_id).eq("vendedor", id_clean).execute()
