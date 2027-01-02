@@ -48,7 +48,7 @@
         .rol-tag { background: rgba(255,255,255,.14); padding: 2px 10px; border-radius: 999px; font-size: 11px; color: var(--ix-gold-2); }
 
         /* ===== Encabezado ===== */
-        .header-container { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 14px; background: var(--ix-card); padding: 18px 24px; border-radius: var(--ix-radius); box-shadow: var(--ix-shadow); border: 1px solid var(--ix-line); border-left: 5px solid var(--accent); }
+        .header-container { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 14px; background: var(--ix-card); padding: 18px 24px; border-radius: var(--ix-radius); box-shadow: var(--ix-shadow); border: 1px solid var(--ix-line); border-left: 5px solid var(--accent); }
         .header-left { display: flex; align-items: center; gap: 14px; }
         .header-logo { width: 48px; height: 48px; border-radius: 12px; object-fit: contain; border: 1px solid var(--ix-line); background: #fff; }
         .header-logo-placeholder { width: 48px; height: 48px; border-radius: 12px; background: var(--ix-navy); color: var(--ix-gold); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
@@ -60,25 +60,36 @@
         .btn-nav.principal { background: var(--ix-navy); border-color: var(--ix-navy); color: #fff; }
         .btn-nav.principal:hover { background: var(--accent); border-color: var(--accent); color: var(--ix-navy); }
 
-        /* ===== Resumen por etapa ===== */
+        /* ===== Ayuda visual (se puede cerrar) ===== */
+        .hint-banner { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; background: var(--ix-gold-3); border: 1px solid var(--ix-gold-2); border-left: 4px solid var(--accent); border-radius: 12px; padding: 11px 14px; margin-bottom: 16px; font-size: 13px; color: #5C4710; line-height: 1.5; }
+        .hint-banner .hint-movil { display: none; }
+        .hint-x { background: none; border: none; font-size: 20px; line-height: 1; color: #8F6410; cursor: pointer; padding: 0 4px; flex: none; }
+        .hint-x:hover { color: var(--ix-bad); }
+
+        /* ===== Resumen por etapa (en celular funciona como pestañas) ===== */
         .stats-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
-        .stat-pill { background: var(--ix-card); padding: 14px 16px; border-radius: var(--ix-radius); text-align: center; box-shadow: var(--ix-shadow); border: 1px solid var(--ix-line); border-top: 4px solid var(--etapa-color, var(--ix-muted)); }
-        .stat-pill .num { font-family: var(--ix-serif); font-size: 28px; font-weight: 700; color: var(--ix-navy); line-height: 1.1; }
-        .stat-pill .lbl { font-size: 11.5px; color: var(--ix-muted); margin-top: 4px; font-weight: 600; }
+        .stat-pill { display: block; width: 100%; font-family: inherit; color: inherit; appearance: none; background: var(--ix-card); padding: 14px 16px; border-radius: var(--ix-radius); text-align: center; box-shadow: var(--ix-shadow); border: 1px solid var(--ix-line); border-top: 4px solid var(--etapa-color, var(--ix-muted)); cursor: default; }
+        .stat-pill .num { display: block; font-family: var(--ix-serif); font-size: 28px; font-weight: 700; color: var(--ix-navy); line-height: 1.1; }
+        .stat-pill .lbl { display: block; font-size: 11.5px; color: var(--ix-muted); margin-top: 4px; font-weight: 600; }
 
         /* ===== Tablero ===== */
         .kanban-board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; align-items: start; }
         .kanban-col { background: #EFEBDF; border: 1px solid var(--ix-line); border-radius: var(--ix-radius); padding: 12px; min-height: 400px; transition: .15s; }
-        .kanban-col-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 3px solid var(--col-color); }
+        .kanban-col-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; padding-bottom: 10px; border-bottom: 3px solid var(--col-color); }
         .kanban-col-titulo { font-family: var(--ix-serif); font-size: 15px; font-weight: 600; color: var(--ix-navy); display: flex; align-items: center; gap: 6px; }
         .kanban-col-count { background: var(--col-color); color: #fff; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+        .kanban-col-desc { font-size: 11.5px; color: var(--ix-muted); margin-bottom: 12px; line-height: 1.4; }
         .kanban-card { background: var(--ix-card); border: 1px solid var(--ix-line); border-left: 4px solid var(--col-color); border-radius: 12px; padding: 12px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(11,31,58,.05); cursor: grab; transition: box-shadow .2s, border-color .2s; position: relative; }
         .kanban-card:hover { box-shadow: 0 1px 2px rgba(11,31,58,.06), 0 12px 28px rgba(11,31,58,.12); }
         .kanban-card.dragging { opacity: .5; cursor: grabbing; }
+        .kanban-card.recien-movida { animation: destello 2.4s ease-out; }
+        @keyframes destello { 0% { box-shadow: 0 0 0 0 rgba(201,162,75,0); } 15% { box-shadow: 0 0 0 5px rgba(201,162,75,.6); } 100% { box-shadow: 0 0 0 0 rgba(201,162,75,0); } }
         .kanban-col.drag-over { background: var(--ix-gold-3); outline: 2px dashed var(--accent); }
         .card-nombre { font-family: var(--ix-serif); font-size: 14.5px; font-weight: 600; color: var(--ix-navy); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .card-zona { font-size: 11.5px; color: var(--ix-muted); margin-bottom: 6px; }
         .card-presupuesto { font-size: 13px; font-weight: 700; color: var(--ix-ok); margin-bottom: 8px; }
+        .card-info { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+        .card-info span { font-size: 10.5px; font-weight: 600; color: #3A4458; background: var(--ix-ivory); border: 1px solid var(--ix-line); padding: 3px 8px; border-radius: 999px; }
         .card-badges { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
         .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; }
         .badge-alto { background: var(--ix-bad-bg); color: var(--ix-bad); border: 1px solid #EBC5C1; }
@@ -94,19 +105,35 @@
         .score-bar.bajo  { background: linear-gradient(90deg, #A33B35, #C9605A); }
         .score-label { font-size: 10.5px; font-weight: 700; flex-shrink: 0; }
         .score-label.alto { color: var(--ix-ok); } .score-label.medio { color: var(--ix-warn); } .score-label.bajo { color: var(--ix-bad); }
+        .btn-why { background: #fff; border: 1px solid var(--ix-line); color: var(--ix-navy-3); width: 22px; height: 22px; border-radius: 50%; font-size: 12px; line-height: 1; cursor: pointer; flex: none; font-family: inherit; }
+        .btn-why:hover { background: var(--ix-gold-3); border-color: var(--accent); }
+        .motivos-box { display: none; font-size: 11.5px; background: var(--ix-ivory); border: 1px solid var(--ix-line); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; color: #3A4458; }
+        .motivos-box.abierto { display: block; }
+        .motivos-box strong { display: block; margin-bottom: 4px; color: var(--ix-navy); }
+        .motivos-box div { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
         .dias-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; }
         .dias-nuevo  { background: var(--ix-ok-bg); color: var(--ix-ok); border: 1px solid #BBD9CA; }
         .dias-ok     { background: var(--ix-warn-bg); color: var(--ix-warn); border: 1px solid #EDD9A6; }
         .dias-alerta { background: var(--ix-bad-bg); color: var(--ix-bad); border: 1px solid #EBC5C1; }
         .dias-riesgo { background: #7A2A26; color: #fff; border: 1px solid #5D1D1A; animation: pulso 1.5s infinite; }
         @keyframes pulso { 0%,100% { opacity: 1; } 50% { opacity: .65; } }
-        @media (prefers-reduced-motion: reduce) { .dias-riesgo { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { .dias-riesgo, .kanban-card.recien-movida { animation: none; } }
         .card-nota { font-size: 10.5px; color: #5C6578; background: var(--ix-ivory); border: 1px solid var(--ix-line); padding: 5px 8px; border-radius: 8px; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .card-footer { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #F0ECE0; flex-wrap: wrap; }
-        .card-tel { font-size: 11px; color: var(--ix-ok); text-decoration: none; font-weight: 700; }
+
+        /* ===== Cambiar de etapa: claro y grande ===== */
+        .etapa-box { margin-top: 8px; padding: 9px; background: var(--ix-ivory); border: 1px dashed var(--ix-gold-2); border-radius: 10px; }
+        .etapa-label { display: block; font-size: 10.5px; font-weight: 700; color: var(--ix-muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; }
+        .etapa-select { width: 100%; font-size: 13px; padding: 9px 10px; border: 1px solid var(--accent); border-radius: 9px; background: #fff; cursor: pointer; color: var(--ix-ink); font-family: inherit; }
+        .etapa-select:focus { outline: none; box-shadow: 0 0 0 3px rgba(201,162,75,.25); }
+        .btn-avanzar { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 7px; padding: 10px 12px; background: var(--ix-navy); color: #fff; border: none; border-radius: 10px; font: 700 12.5px var(--ix-sans); cursor: pointer; transition: .2s; }
+        .btn-avanzar:hover { background: var(--accent); color: var(--ix-navy); }
+        .btn-avanzar:disabled, .etapa-select:disabled { opacity: .6; cursor: wait; }
+
+        .card-footer { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #F0ECE0; }
+        .card-tel { font-size: 12px; color: var(--ix-ok); text-decoration: none; font-weight: 700; }
         .card-tel:hover { text-decoration: underline; }
-        .card-actions { display: flex; gap: 4px; flex-wrap: wrap; }
-        .btn-card { padding: 6px 9px; border-radius: 9px; border: 1px solid transparent; cursor: pointer; font-size: 11px; font-weight: 700; transition: .2s; }
+        .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .btn-card { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 9px 6px; border-radius: 9px; border: 1px solid transparent; cursor: pointer; font-family: inherit; font-size: 11.5px; font-weight: 700; transition: .2s; white-space: nowrap; min-height: 38px; }
         .btn-wa { background: #25A25A; color: #fff; }
         .btn-wa:hover { background: #1B8648; }
         .btn-msg { background: #fff; color: var(--ix-navy); border-color: var(--ix-line); }
@@ -115,8 +142,6 @@
         .btn-visita:hover { background: var(--ix-ok); color: #fff; }
         .btn-portal { background: var(--ix-gold-3); color: #7A5A12; border-color: var(--ix-gold-2); }
         .btn-portal:hover { background: var(--accent); color: var(--ix-navy); }
-        .etapa-select { width: 100%; font-size: 11.5px; padding: 7px 8px; border: 1px solid var(--ix-line); border-radius: 9px; background: #fff; cursor: pointer; margin-top: 6px; color: var(--ix-ink); font-family: inherit; }
-        .etapa-select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(201,162,75,.2); }
         .col-vacia { text-align: center; padding: 30px 10px; color: #A5ABB8; font-size: 12.5px; font-family: var(--ix-serif); }
 
         /* ===== Ventanas ===== */
@@ -163,12 +188,23 @@
             .ix-wrap { padding: 14px 12px 50px; }
             .header-container { padding: 14px 16px; }
             .header-container h2 { font-size: 18px; }
-            .kanban-board { grid-template-columns: 1fr; }
-            .stats-row { grid-template-columns: repeat(2, 1fr); }
             .header-buttons { gap: 6px; }
             .btn-nav { padding: 8px 12px; font-size: 11.5px; }
             .opcion-btns { flex-direction: column; }
             .modal-respuesta-content { margin: 2% auto; padding: 18px; }
+            .hint-banner .hint-desktop { display: none; }
+            .hint-banner .hint-movil { display: inline; }
+            /* En celular: se ve una sola etapa a la vez; el resumen de arriba son las pestañas */
+            .kanban-board { grid-template-columns: 1fr; }
+            .kanban-col { min-height: 0; }
+            .stats-row { grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+            .stat-pill { padding: 10px 4px; cursor: pointer; }
+            .stat-pill .num { font-size: 22px; }
+            .stat-pill .lbl { font-size: 10.5px; }
+            .stat-pill.activa { background: var(--ix-gold-3); border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+            .etapa-select { font-size: 16px; padding: 11px 10px; }
+            .btn-avanzar { padding: 13px 12px; font-size: 14px; }
+            .btn-card { min-height: 44px; font-size: 13px; }
         }
     </style>
 </head>
@@ -195,6 +231,23 @@
         'opt_visita': '🏠 Visita agendada',
         'opt_propuesta': '📄 Propuesta enviada',
         'opt_cerrado': '💎 Cerrado',
+        'c_nuevo': 'Nuevo', 'c_contactado': 'Contactado', 'c_visita': 'Visita', 'c_propuesta': 'Propuesta', 'c_cerrado': 'Cerrado',
+        'd_nuevo': 'Aún sin contactar',
+        'd_contactado': 'Ya hablaste con ellos',
+        'd_visita': 'Visita agendada o hecha',
+        'd_propuesta': 'Oferta enviada',
+        'd_cerrado': 'Ya compraron',
+        'hint_desktop': '💡 Para cambiar la etapa de un prospecto, arrastra su tarjeta a otra columna o usa el botón «Avanzar» de la tarjeta.',
+        'hint_movil': '💡 Toca una etapa arriba para ver sus prospectos. Para cambiar la etapa de uno, usa el botón «Avanzar» o el menú «Mover a» de su tarjeta.',
+        'hint_cerrar': 'Cerrar ayuda',
+        'mover_a': 'Mover a:',
+        'avanzar': 'Avanzar a',
+        'lbl_visita': 'Visita', 'lbl_portal': 'Portal', 'lbl_decir': '¿Qué decir?', 'lbl_wa': 'WhatsApp',
+        'error_mover': 'No se pudo cambiar la etapa. Intenta de nuevo.',
+        'motivos_titulo': '¿Por qué este puntaje?',
+        'm_presupuesto': 'Presupuesto', 'm_plazo': 'Plazo de compra', 'm_pago': 'Forma de pago', 'm_mensaje': 'Mensaje', 'm_datos': 'Datos de contacto', 'm_proposito': 'Propósito',
+        'v_m30': 'Menos de 30 días', 'v_1_3m': '1 a 3 meses', 'v_3_6m': '3 a 6 meses', 'v_despues': 'Más adelante',
+        'v_contado': 'Contado', 'v_credito_aprobado': 'Crédito aprobado', 'v_necesita_credito': 'Necesita crédito', 'v_no_se': 'Aún no sabe',
         'sin_leads': 'Sin leads aquí',
         'hoy': 'Hoy',
         'modal_titulo': '💬 ¿Qué decirle a ',
@@ -237,6 +290,23 @@
         'opt_visita': '🏠 Visit scheduled',
         'opt_propuesta': '📄 Proposal sent',
         'opt_cerrado': '💎 Closed',
+        'c_nuevo': 'New', 'c_contactado': 'Contacted', 'c_visita': 'Visit', 'c_propuesta': 'Proposal', 'c_cerrado': 'Closed',
+        'd_nuevo': 'Not contacted yet',
+        'd_contactado': "You've already talked",
+        'd_visita': 'Visit scheduled or done',
+        'd_propuesta': 'Offer sent',
+        'd_cerrado': 'Purchased',
+        'hint_desktop': "💡 To change a lead's stage, drag its card to another column or use the card's “Advance” button.",
+        'hint_movil': "💡 Tap a stage above to see its leads. To change a lead's stage, use the “Advance” button or the “Move to” menu on its card.",
+        'hint_cerrar': 'Close tip',
+        'mover_a': 'Move to:',
+        'avanzar': 'Advance to',
+        'lbl_visita': 'Visit', 'lbl_portal': 'Portal', 'lbl_decir': 'What to say', 'lbl_wa': 'WhatsApp',
+        'error_mover': "Couldn't change the stage. Try again.",
+        'motivos_titulo': 'Why this score?',
+        'm_presupuesto': 'Budget', 'm_plazo': 'Purchase timeline', 'm_pago': 'Payment method', 'm_mensaje': 'Message', 'm_datos': 'Contact details', 'm_proposito': 'Purpose',
+        'v_m30': 'Within 30 days', 'v_1_3m': '1–3 months', 'v_3_6m': '3–6 months', 'v_despues': 'Later on',
+        'v_contado': 'Cash', 'v_credito_aprobado': 'Approved loan', 'v_necesita_credito': 'Needs financing', 'v_no_se': 'Not sure yet',
         'sin_leads': 'No leads here',
         'hoy': 'Today',
         'modal_titulo': '💬 What to say to ',
@@ -279,6 +349,23 @@
         'opt_visita': '🏠 Visite planifiée',
         'opt_propuesta': '📄 Proposition envoyée',
         'opt_cerrado': '💎 Fermé',
+        'c_nuevo': 'Nouveau', 'c_contactado': 'Contacté', 'c_visita': 'Visite', 'c_propuesta': 'Proposition', 'c_cerrado': 'Fermé',
+        'd_nuevo': 'Pas encore contactés',
+        'd_contactado': 'Déjà contactés',
+        'd_visita': 'Visite planifiée ou faite',
+        'd_propuesta': 'Offre envoyée',
+        'd_cerrado': 'Ont acheté',
+        'hint_desktop': "💡 Pour changer l'étape d'un prospect, faites glisser sa carte vers une autre colonne ou utilisez le bouton « Avancer » de la carte.",
+        'hint_movil': "💡 Touchez une étape ci-dessus pour voir ses prospects. Pour changer d'étape, utilisez le bouton « Avancer » ou le menu « Déplacer vers » de la carte.",
+        'hint_cerrar': "Fermer l'aide",
+        'mover_a': 'Déplacer vers :',
+        'avanzar': 'Avancer vers',
+        'lbl_visita': 'Visite', 'lbl_portal': 'Portail', 'lbl_decir': 'Quoi dire', 'lbl_wa': 'WhatsApp',
+        'error_mover': "Impossible de changer l'étape. Réessayez.",
+        'motivos_titulo': 'Pourquoi ce score ?',
+        'm_presupuesto': 'Budget', 'm_plazo': "Délai d'achat", 'm_pago': 'Mode de paiement', 'm_mensaje': 'Message', 'm_datos': 'Coordonnées', 'm_proposito': 'Objectif',
+        'v_m30': 'Moins de 30 jours', 'v_1_3m': '1 à 3 mois', 'v_3_6m': '3 à 6 mois', 'v_despues': 'Plus tard',
+        'v_contado': 'Comptant', 'v_credito_aprobado': 'Crédit approuvé', 'v_necesita_credito': 'Besoin de crédit', 'v_no_se': 'Ne sait pas encore',
         'sin_leads': 'Aucun lead ici',
         'hoy': "Aujourd'hui",
         'modal_titulo': '💬 Quoi dire à ',
@@ -321,6 +408,23 @@
         'opt_visita': '🏠 Besichtigung geplant',
         'opt_propuesta': '📄 Angebot gesendet',
         'opt_cerrado': '💎 Abgeschlossen',
+        'c_nuevo': 'Neu', 'c_contactado': 'Kontaktiert', 'c_visita': 'Besichtigung', 'c_propuesta': 'Angebot', 'c_cerrado': 'Abgeschlossen',
+        'd_nuevo': 'Noch nicht kontaktiert',
+        'd_contactado': 'Bereits kontaktiert',
+        'd_visita': 'Besichtigung geplant oder erfolgt',
+        'd_propuesta': 'Angebot gesendet',
+        'd_cerrado': 'Gekauft',
+        'hint_desktop': '💡 Um die Phase eines Leads zu ändern, ziehen Sie die Karte in eine andere Spalte oder nutzen Sie die Schaltfläche „Weiter“ auf der Karte.',
+        'hint_movil': '💡 Tippen Sie oben auf eine Phase, um ihre Leads zu sehen. Zum Ändern der Phase nutzen Sie „Weiter“ oder das Menü „Verschieben nach“ auf der Karte.',
+        'hint_cerrar': 'Hinweis schließen',
+        'mover_a': 'Verschieben nach:',
+        'avanzar': 'Weiter zu',
+        'lbl_visita': 'Besichtigung', 'lbl_portal': 'Portal', 'lbl_decir': 'Was sagen', 'lbl_wa': 'WhatsApp',
+        'error_mover': 'Phase konnte nicht geändert werden. Bitte erneut versuchen.',
+        'motivos_titulo': 'Warum diese Punktzahl?',
+        'm_presupuesto': 'Budget', 'm_plazo': 'Kaufzeitraum', 'm_pago': 'Zahlungsart', 'm_mensaje': 'Nachricht', 'm_datos': 'Kontaktdaten', 'm_proposito': 'Zweck',
+        'v_m30': 'Innerhalb von 30 Tagen', 'v_1_3m': '1–3 Monate', 'v_3_6m': '3–6 Monate', 'v_despues': 'Später',
+        'v_contado': 'Bar', 'v_credito_aprobado': 'Finanzierung genehmigt', 'v_necesita_credito': 'Braucht Finanzierung', 'v_no_se': 'Noch unklar',
         'sin_leads': 'Keine Leads hier',
         'hoy': 'Heute',
         'modal_titulo': '💬 Was sagen zu ',
@@ -363,6 +467,23 @@
         'opt_visita': '🏠 Visita agendada',
         'opt_propuesta': '📄 Proposta enviada',
         'opt_cerrado': '💎 Fechado',
+        'c_nuevo': 'Novo', 'c_contactado': 'Contactado', 'c_visita': 'Visita', 'c_propuesta': 'Proposta', 'c_cerrado': 'Fechado',
+        'd_nuevo': 'Ainda sem contato',
+        'd_contactado': 'Já conversou',
+        'd_visita': 'Visita agendada ou feita',
+        'd_propuesta': 'Proposta enviada',
+        'd_cerrado': 'Já compraram',
+        'hint_desktop': '💡 Para mudar a etapa de um lead, arraste o cartão para outra coluna ou use o botão «Avançar» do cartão.',
+        'hint_movil': '💡 Toque numa etapa acima para ver seus leads. Para mudar de etapa, use o botão «Avançar» ou o menu «Mover para» do cartão.',
+        'hint_cerrar': 'Fechar dica',
+        'mover_a': 'Mover para:',
+        'avanzar': 'Avançar para',
+        'lbl_visita': 'Visita', 'lbl_portal': 'Portal', 'lbl_decir': 'O que dizer', 'lbl_wa': 'WhatsApp',
+        'error_mover': 'Não foi possível mudar a etapa. Tente novamente.',
+        'motivos_titulo': 'Por que esta pontuação?',
+        'm_presupuesto': 'Orçamento', 'm_plazo': 'Prazo de compra', 'm_pago': 'Forma de pagamento', 'm_mensaje': 'Mensagem', 'm_datos': 'Dados de contato', 'm_proposito': 'Finalidade',
+        'v_m30': 'Em menos de 30 dias', 'v_1_3m': '1 a 3 meses', 'v_3_6m': '3 a 6 meses', 'v_despues': 'Mais adiante',
+        'v_contado': 'À vista', 'v_credito_aprobado': 'Crédito aprovado', 'v_necesita_credito': 'Precisa de crédito', 'v_no_se': 'Ainda não sabe',
         'sin_leads': 'Sem leads aqui',
         'hoy': 'Hoje',
         'modal_titulo': '💬 O que dizer a ',
@@ -405,6 +526,23 @@
         'opt_visita': '🏠 已安排参观',
         'opt_propuesta': '📄 已发送提案',
         'opt_cerrado': '💎 已成交',
+        'c_nuevo': '新建', 'c_contactado': '已联系', 'c_visita': '参观', 'c_propuesta': '提案', 'c_cerrado': '已成交',
+        'd_nuevo': '尚未联系',
+        'd_contactado': '已联系过',
+        'd_visita': '已安排或完成参观',
+        'd_propuesta': '已发送报价',
+        'd_cerrado': '已购买',
+        'hint_desktop': '💡 要更改线索的阶段，请将卡片拖到其他列，或使用卡片上的“推进”按钮。',
+        'hint_movil': '💡 点击上方的阶段查看该阶段的线索。要更改阶段，请使用卡片上的“推进”按钮或“移至”菜单。',
+        'hint_cerrar': '关闭提示',
+        'mover_a': '移至：',
+        'avanzar': '推进到',
+        'lbl_visita': '参观', 'lbl_portal': '门户', 'lbl_decir': '说什么', 'lbl_wa': 'WhatsApp',
+        'error_mover': '无法更改阶段，请重试。',
+        'motivos_titulo': '为什么是这个分数？',
+        'm_presupuesto': '预算', 'm_plazo': '购买时间', 'm_pago': '付款方式', 'm_mensaje': '留言', 'm_datos': '联系信息', 'm_proposito': '购买目的',
+        'v_m30': '30天内', 'v_1_3m': '1–3个月', 'v_3_6m': '3–6个月', 'v_despues': '以后再说',
+        'v_contado': '全款', 'v_credito_aprobado': '贷款已获批', 'v_necesita_credito': '需要贷款', 'v_no_se': '暂时不确定',
         'sin_leads': '这里没有线索',
         'hoy': '今天',
         'modal_titulo': '💬 对 ',
@@ -430,6 +568,14 @@
     }
 } %}
 {% set t = kn[lang] if lang in kn else kn['es'] %}
+
+{% set columnas = [
+    ('nuevo',      t.col_nuevo,      '#9AA1B2'),
+    ('contactado', t.col_contactado, '#2B5C9A'),
+    ('visita',     t.col_visita,     '#C9A24B'),
+    ('propuesta',  t.col_propuesta,  '#1D3A66'),
+    ('cerrado',    t.col_cerrado,    '#2F7D5B'),
+] %}
 
 <div class="top-bar">
     <a class="ix-brand" href="{{ url_for('historial', cliente_id=cliente.id) }}" title="IPOX">
@@ -480,44 +626,31 @@
     </div>
 </div>
 
+<div class="hint-banner" id="hintBanner">
+    <span><span class="hint-desktop">{{ t.hint_desktop }}</span><span class="hint-movil">{{ t.hint_movil }}</span></span>
+    <button type="button" class="hint-x" onclick="cerrarHint()" aria-label="{{ t.hint_cerrar }}" title="{{ t.hint_cerrar }}">×</button>
+</div>
+
 <div class="stats-row">
-    <div class="stat-pill" style="--etapa-color:#9AA1B2;">
-        <div class="num">{{ etapas.nuevo | length }}</div>
-        <div class="lbl">{{ t.col_nuevo }}</div>
-    </div>
-    <div class="stat-pill" style="--etapa-color:#2B5C9A;">
-        <div class="num">{{ etapas.contactado | length }}</div>
-        <div class="lbl">{{ t.col_contactado }}</div>
-    </div>
-    <div class="stat-pill" style="--etapa-color:#C9A24B;">
-        <div class="num">{{ etapas.visita | length }}</div>
-        <div class="lbl">{{ t.col_visita }}</div>
-    </div>
-    <div class="stat-pill" style="--etapa-color:#1D3A66;">
-        <div class="num">{{ etapas.propuesta | length }}</div>
-        <div class="lbl">{{ t.col_propuesta }}</div>
-    </div>
-    <div class="stat-pill" style="--etapa-color:#2F7D5B;">
-        <div class="num">{{ etapas.cerrado | length }}</div>
-        <div class="lbl">{{ t.col_cerrado }}</div>
-    </div>
+    {% for etapa_key, etapa_nombre, etapa_color in columnas %}
+    <button type="button" class="stat-pill" data-etapa="{{ etapa_key }}" style="--etapa-color:{{ etapa_color }};" onclick="elegirTab('{{ etapa_key }}')" aria-pressed="false">
+        <span class="num">{{ etapas[etapa_key] | length }}</span>
+        <span class="lbl">{{ etapa_nombre }}</span>
+    </button>
+    {% endfor %}
 </div>
 
 <div class="kanban-board" id="kanbanBoard">
-    {% set columnas = [
-        ('nuevo',      t.col_nuevo,      '#9AA1B2'),
-        ('contactado', t.col_contactado, '#2B5C9A'),
-        ('visita',     t.col_visita,     '#C9A24B'),
-        ('propuesta',  t.col_propuesta,  '#1D3A66'),
-        ('cerrado',    t.col_cerrado,    '#2F7D5B'),
-    ] %}
     {% for etapa_key, etapa_nombre, etapa_color in columnas %}
+    {% set col_idx = loop.index0 %}
+    {% set sig = columnas[col_idx + 1] if not loop.last else none %}
     <div class="kanban-col" data-etapa="{{ etapa_key }}" style="--col-color:{{ etapa_color }};"
          ondragover="allowDrop(event)" ondrop="drop(event, '{{ etapa_key }}')">
         <div class="kanban-col-header">
             <span class="kanban-col-titulo">{{ etapa_nombre }}</span>
             <span class="kanban-col-count">{{ etapas[etapa_key] | length }}</span>
         </div>
+        <div class="kanban-col-desc">{{ t['d_' ~ etapa_key] }}</div>
         {% for lead in etapas[etapa_key] %}
         {% set score = lead.score | int %}
         {% set score_clase = 'alto' if score >= 65 else ('medio' if score >= 35 else 'bajo') %}
@@ -532,6 +665,12 @@
             <div class="card-nombre" title="{{ lead.nombre }}">{{ lead.nombre }}</div>
             <div class="card-zona">📍 {{ lead.zona_interes or '—' }}</div>
             <div class="card-presupuesto">${{ "{:,.0f}".format(lead.presupuesto|float) if lead.presupuesto else "0" }}</div>
+            {% if lead.plazo_compra or lead.forma_pago %}
+            <div class="card-info">
+                {% if lead.plazo_compra %}<span>⏱ {{ t['v_' ~ lead.plazo_compra] }}</span>{% endif %}
+                {% if lead.forma_pago %}<span>💳 {{ t['v_' ~ lead.forma_pago] }}</span>{% endif %}
+            </div>
+            {% endif %}
             <div class="card-badges">
                 <span class="badge {{ badge_clase }}">{{ lead.clasificacion | truncate(15, True, '...') }}</span>
                 <span class="dias-badge {{ dias_clase }}">{{ dias_txt }}</span>
@@ -542,24 +681,34 @@
                     <div class="score-bar {{ score_clase }}" style="width:{{ score }}%"></div>
                 </div>
                 <span class="score-label {{ score_clase }}">{{ score }}</span>
+                {% if lead.score_motivos %}
+                <button type="button" class="btn-why" data-motivos="{{ lead.score_motivos }}" onclick="verMotivos(this)" title="{{ t.motivos_titulo }}" aria-label="{{ t.motivos_titulo }}">ⓘ</button>
+                {% endif %}
             </div>
+            <div class="motivos-box"></div>
             {% if lead.notas %}
             <div class="card-nota">📝 {{ lead.notas }}</div>
             {% endif %}
-            <select class="etapa-select" onchange="cambiarEtapa({{ lead.id }}, this.value)">
-                <option value="nuevo"      {% if lead.etapa == 'nuevo' %}selected{% endif %}>{{ t.opt_nuevo }}</option>
-                <option value="contactado" {% if lead.etapa == 'contactado' %}selected{% endif %}>{{ t.opt_contactado }}</option>
-                <option value="visita"     {% if lead.etapa == 'visita' %}selected{% endif %}>{{ t.opt_visita }}</option>
-                <option value="propuesta"  {% if lead.etapa == 'propuesta' %}selected{% endif %}>{{ t.opt_propuesta }}</option>
-                <option value="cerrado"    {% if lead.etapa == 'cerrado' %}selected{% endif %}>{{ t.opt_cerrado }}</option>
-            </select>
+            <div class="etapa-box">
+                <label class="etapa-label" for="etapa_{{ lead.id }}">↔ {{ t.mover_a }}</label>
+                <select class="etapa-select" id="etapa_{{ lead.id }}" onchange="cambiarEtapa({{ lead.id }}, this.value)">
+                    <option value="nuevo"      {% if lead.etapa == 'nuevo' %}selected{% endif %}>{{ t.opt_nuevo }}</option>
+                    <option value="contactado" {% if lead.etapa == 'contactado' %}selected{% endif %}>{{ t.opt_contactado }}</option>
+                    <option value="visita"     {% if lead.etapa == 'visita' %}selected{% endif %}>{{ t.opt_visita }}</option>
+                    <option value="propuesta"  {% if lead.etapa == 'propuesta' %}selected{% endif %}>{{ t.opt_propuesta }}</option>
+                    <option value="cerrado"    {% if lead.etapa == 'cerrado' %}selected{% endif %}>{{ t.opt_cerrado }}</option>
+                </select>
+                {% if sig %}
+                <button type="button" class="btn-avanzar" onclick="cambiarEtapa({{ lead.id }}, '{{ sig[0] }}')">{{ t.avanzar }} {{ t['c_' ~ sig[0]] }} →</button>
+                {% endif %}
+            </div>
             <div class="card-footer">
                 <a href="https://wa.me/{{ lead.telefono }}" target="_blank" rel="noopener noreferrer" class="card-tel">📱 {{ lead.telefono }}</a>
                 <div class="card-actions">
-                    <button class="btn-card btn-visita" title="{{ t.visita_boton_titulo }}" onclick='abrirModalVisita({{ lead.id }}, {{ lead.nombre|tojson }})'>📅</button>
-                    <button class="btn-card btn-portal" id="btnPortal_{{ lead.id }}" title="{{ t.portal_boton_titulo }}" onclick="copiarLinkPortal({{ lead.id }})">🔗</button>
-                    <button class="btn-card btn-msg" onclick='verRespuesta({{ lead.id }}, {{ lead.nombre|tojson }}, {{ lead.telefono|tojson }})'>💬</button>
-                    <button class="btn-card btn-wa" onclick='abrirWhatsApp({{ lead.telefono|tojson }}, {{ lead.id }})'>📱</button>
+                    <button type="button" class="btn-card btn-visita" title="{{ t.visita_boton_titulo }}" onclick='abrirModalVisita({{ lead.id }}, {{ lead.nombre|tojson }})'>📅 {{ t.lbl_visita }}</button>
+                    <button type="button" class="btn-card btn-portal" id="btnPortal_{{ lead.id }}" title="{{ t.portal_boton_titulo }}" onclick="copiarLinkPortal({{ lead.id }})">🔗 {{ t.lbl_portal }}</button>
+                    <button type="button" class="btn-card btn-msg" onclick='verRespuesta({{ lead.id }}, {{ lead.nombre|tojson }}, {{ lead.telefono|tojson }})'>💬 {{ t.lbl_decir }}</button>
+                    <button type="button" class="btn-card btn-wa" onclick='abrirWhatsApp({{ lead.telefono|tojson }}, {{ lead.id }})'>📱 {{ t.lbl_wa }}</button>
                 </div>
             </div>
         </div>
@@ -632,6 +781,9 @@ const T_VISITA_FECHA_REQUERIDA = {{ t.visita_fecha_requerida|tojson }};
 const T_VISITA_ERROR_GUARDAR = {{ t.visita_error_guardar|tojson }};
 const T_VISITA_ERROR_CONEXION = {{ t.visita_error_conexion|tojson }};
 const T_PORTAL_ERROR = {{ t.portal_error|tojson }};
+const T_ERROR_MOVER = {{ t.error_mover|tojson }};
+const T_MOTIVOS_TITULO = {{ t.motivos_titulo|tojson }};
+const MOT_LABELS = {{ {'presupuesto': t.m_presupuesto, 'plazo': t.m_plazo, 'pago': t.m_pago, 'mensaje': t.m_mensaje, 'datos': t.m_datos, 'proposito': t.m_proposito}|tojson }};
 let draggedLeadId = null;
 let propiedadesCache = null;
 
@@ -651,6 +803,71 @@ document.addEventListener('click', function(e) {
     if (sel && !sel.contains(e.target)) sel.classList.remove('abierto');
 });
 
+/* ===== Ayuda visual: se muestra hasta que la persona la cierra ===== */
+function iniciarHint() {
+    const b = document.getElementById('hintBanner');
+    if (!b) return;
+    let visto = false;
+    try { visto = localStorage.getItem('ipoxKanbanHint') === '1'; } catch (e) {}
+    if (visto) b.style.display = 'none';
+}
+function cerrarHint() {
+    const b = document.getElementById('hintBanner');
+    if (b) b.style.display = 'none';
+    try { localStorage.setItem('ipoxKanbanHint', '1'); } catch (e) {}
+}
+
+/* ===== Pestañas por etapa (solo en celular) ===== */
+const ETAPAS = ['nuevo', 'contactado', 'visita', 'propuesta', 'cerrado'];
+const esMovil = () => window.matchMedia('(max-width: 700px)').matches;
+let tabActual = 'nuevo';
+function aplicarTab() {
+    const movil = esMovil();
+    document.querySelectorAll('.kanban-col').forEach(c => {
+        c.style.display = (movil && c.dataset.etapa !== tabActual) ? 'none' : '';
+    });
+    document.querySelectorAll('.stat-pill').forEach(p => {
+        const activa = movil && p.dataset.etapa === tabActual;
+        p.classList.toggle('activa', activa);
+        p.setAttribute('aria-pressed', activa ? 'true' : 'false');
+    });
+}
+function elegirTab(etapa) {
+    if (!esMovil()) return;
+    tabActual = etapa;
+    try { sessionStorage.setItem('kanbanTab', tabActual); } catch (e) {}
+    aplicarTab();
+}
+function iniciarTabs() {
+    let guardada = null;
+    try { guardada = sessionStorage.getItem('kanbanTab'); } catch (e) {}
+    if (guardada && ETAPAS.indexOf(guardada) !== -1) {
+        tabActual = guardada;
+    } else {
+        const primera = ETAPAS.find(k => {
+            const n = document.querySelector('.kanban-col[data-etapa="' + k + '"] .kanban-col-count');
+            return n && parseInt(n.textContent, 10) > 0;
+        });
+        tabActual = primera || 'nuevo';
+    }
+    aplicarTab();
+}
+window.addEventListener('resize', aplicarTab);
+
+/* ===== Tarjeta recién movida: se ilumina un momento para que se note ===== */
+function resaltarMovida() {
+    let id = null;
+    try { id = sessionStorage.getItem('kanbanMoved'); sessionStorage.removeItem('kanbanMoved'); } catch (e) {}
+    id = String(id || '').replace(/\D/g, '');
+    if (!id) return;
+    const card = document.querySelector('.kanban-card[data-lead-id="' + id + '"]');
+    if (card) {
+        card.classList.add('recien-movida');
+        if (esMovil()) card.scrollIntoView({block: 'center'});
+    }
+}
+
+/* ===== Arrastrar (solo con mouse; en celular se usa el botón Avanzar o el menú) ===== */
 function dragStart(event, leadId) {
     draggedLeadId = leadId;
     event.dataTransfer.effectAllowed = 'move';
@@ -664,7 +881,7 @@ function drop(event, nuevaEtapa) {
     event.preventDefault();
     event.currentTarget.classList.remove('drag-over');
     if (draggedLeadId) {
-        cambiarEtapaDirecto(draggedLeadId, nuevaEtapa);
+        cambiarEtapa(draggedLeadId, nuevaEtapa);
         draggedLeadId = null;
     }
 }
@@ -685,12 +902,39 @@ function enviarEtapa(leadId, nuevaEtapa) {
     }).then(r => r.json());
 }
 function cambiarEtapa(leadId, nuevaEtapa) {
+    // Se deshabilitan los controles de esa tarjeta para evitar toques dobles
+    const card = document.querySelector('.kanban-card[data-lead-id="' + leadId + '"]');
+    if (card) card.querySelectorAll('.etapa-select, .btn-avanzar').forEach(el => el.disabled = true);
     enviarEtapa(leadId, nuevaEtapa).then(data => {
-        if (data.ok) setTimeout(() => location.reload(), 300);
-    }).catch(() => location.reload());
+        if (data && data.ok) {
+            // Se recuerda la etapa destino y la tarjeta para mostrarla iluminada al recargar
+            try {
+                sessionStorage.setItem('kanbanTab', nuevaEtapa);
+                sessionStorage.setItem('kanbanMoved', String(leadId));
+            } catch (e) {}
+            location.reload();
+        } else {
+            alert((data && data.error) || T_ERROR_MOVER);
+            location.reload();
+        }
+    }).catch(() => {
+        alert(T_ERROR_MOVER);
+        location.reload();
+    });
 }
-function cambiarEtapaDirecto(leadId, nuevaEtapa) {
-    enviarEtapa(leadId, nuevaEtapa).then(data => { if (data.ok) location.reload(); }).catch(() => {});
+
+/* ===== ¿Por qué este puntaje? ===== */
+function verMotivos(btn) {
+    const box = btn.closest('.kanban-card').querySelector('.motivos-box');
+    if (!box) return;
+    if (box.dataset.listo !== '1') {
+        let arr = [];
+        try { arr = JSON.parse(btn.dataset.motivos || '[]'); } catch (e) { arr = []; }
+        box.innerHTML = '<strong>' + esc(T_MOTIVOS_TITULO) + '</strong>' +
+            arr.map(m => '<div><span>' + esc(MOT_LABELS[m.k] || m.k) + '</span><b>+' + (Number(m.p) || 0) + '</b></div>').join('');
+        box.dataset.listo = '1';
+    }
+    box.classList.toggle('abierto');
 }
 
 function verRespuesta(leadId, nombre, telefono) {
@@ -895,6 +1139,15 @@ function seleccionarHora(valor, el) {
 }
 document.addEventListener('DOMContentLoaded', generarOpcionesHora);
 document.addEventListener('DOMContentLoaded', cargarBadgesVisitas);
+document.addEventListener('DOMContentLoaded', function() {
+    iniciarHint();
+    iniciarTabs();
+    resaltarMovida();
+    // Con el dedo no se arrastra: las tarjetas solo se arrastran con mouse
+    if (!window.matchMedia('(pointer: fine)').matches) {
+        document.querySelectorAll('.kanban-card').forEach(c => c.removeAttribute('draggable'));
+    }
+});
 
 function copiarLinkPortal(leadId) {
     const btn = document.getElementById(`btnPortal_${leadId}`);
